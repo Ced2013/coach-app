@@ -1054,7 +1054,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-11-26b', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-11-30b', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1886,7 +1886,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var end = addDays(ws, 6), out = [];
     allMoves().forEach(function (m) {
       var before = recordFor(m, ws), best = null;
-      moveHistory(m).forEach(function (h) { if (h.date >= ws && h.date <= end && (best == null || h.st.top.w > best)) best = h.st.top.w; });
+      moveHistory(m).forEach(function (h) { if (h.st.top && h.date >= ws && h.date <= end && (best == null || h.st.top.w > best)) best = h.st.top.w; });
       if (best != null && before != null && best > before) out.push(m + ' ' + fmtD(best) + ' kg');
     });
     return out;
@@ -2096,6 +2096,13 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       '<p class="note" style="margin:0">' + (m.pct == null ? 'Note tes écarts dans l\'onglet Jour (bière, viennoiserie…).' : m.tot <= m.allowed ? 'Dans les clous : ' + m.pct + ' % / ' + (100 - m.pct) + ' %.' : 'Au-delà des 20 % : ' + m.pct + ' % / ' + (100 - m.pct) + ' %.') +
       (pm.f ? ' Semaine dernière : ' + plural(pm.tot, 'écart') + '.' : '') + '</p></section>';
   }
+  /* Une carte qui plante ne doit jamais bloquer tout l'écran : on affiche l'erreur à sa place et on la note dans le journal. */
+  function errCard(name, e) {
+    var m = (e && e.message) || String(e), st = (e && e.stack || '').split('\n').slice(0, 3).join(' | ');
+    try { logEvt('Erreur affichage ' + name + ' : ' + m); } catch (x) {}
+    return '<section class="card"><div class="m-head"><h3>⚠️ Bug : ' + esc(name) + '</h3></div><p class="note">Envoie une capture de ce message à Claude.</p><pre class="bilan" style="white-space:pre-wrap;font-size:12px">' + esc(APP_VER + ' · ' + m + '\n' + st) + '</pre></section>';
+  }
+  function safeH(name, fn) { try { return fn(); } catch (e) { return errCard(name, e); } }
   function weekView() {
     var dates = weekDates(cur), st = weekStats(cur), today = todayStr();
     var totalGood = 0, daysFilled = 0;
@@ -2110,7 +2117,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       (function () { var ws1 = weekStart(cur), we1 = addDays(ws1, 6), ki1 = avgOver('kcal', ws1, we1), ko1 = avgOver('kcalOut', ws1, we1), sl1 = avgOver('sleepMin', ws1, we1);
         return '<div class="tile"><b>' + (ki1 != null ? fmtN(ki1) : '–') + '</b><span>kcal mangées / j</span></div><div class="tile"><b>' + (ko1 != null ? fmtN(ko1) : '–') + '</b><span>kcal dépensées / j</span></div><div class="tile"><b>' + (sl1 != null ? fmtDurC(Math.round(sl1)) : '–') + '</b><span>sommeil moyen</span></div>'; })() +
       '</div></section>';
-    if (shown('load')) html += fold('load', loadCard());
+    if (shown('load')) html += fold('load', safeH('loadCard', function () { return loadCard(); }));
     var en = energyRange(dates[0], dates[6]);
     if (en.n && shown('energy')) html += '<section id="fd-energy" class="card sec' + (foldState.energy ? ' shut' : '') + '"><div class="m-head fh"><div><h3>Énergie de la semaine</h3><span class="goal">' + plural(en.n, 'jour') + ' avec consommées et dépensées</span></div><span class="pill ' + (en.avg >= 0 ? 'good' : 'bad') + '">' + (en.avg >= 0 ? '−' : '+') + fmtN(Math.abs(en.avg)) + ' kcal/j</span></div>' +
       '<div class="tiles" style="--tb:19px"><div class="tile"><b>' + fmtN(en.inAvg) + '</b><span>consommées / j</span></div><div class="tile"><b>' + fmtN(en.outAvg) + '</b><span>dépensées / j</span></div><div class="tile"><b' + (en.total >= 0 ? ' class="g"' : '') + '>' + (en.total >= 0 ? '−' : '+') + fmtN(Math.abs(en.total)) + '</b><span>' + (en.total >= 0 ? 'déficit' : 'surplus') + ' total</span></div></div>' +
@@ -2140,11 +2147,11 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
         '<td class="' + (e.blue.s === 'idle' ? '' : e.blue.s) + '" aria-label="' + e.blue.t + '">' + (d.blue ? '✓' : '–') + '</td>' +
         '<td>' + sp + '</td></tr>';
     }).join('');
-    html = (shown('plan') ? fold('plan', planCard()) : '') + (settings.style !== 'classic' && shown('grid') ? fold('grid', weekGrid(dates)) : '') + (shown('greens') ? fold('greens', greensCard()) : '') + (shown('mealsw') ? fold('mealsw', mealsWeekCard()) : '') + html;
+    html = (shown('plan') ? fold('plan', safeH('planCard', function () { return planCard(); })) : '') + (settings.style !== 'classic' && shown('grid') ? fold('grid', safeH('weekGrid', function () { return weekGrid(dates); })) : '') + (shown('greens') ? fold('greens', safeH('greensCard', function () { return greensCard(); })) : '') + (shown('mealsw') ? fold('mealsw', safeH('mealsWeekCard', function () { return mealsWeekCard(); })) : '') + html;
     if (settings.style === 'classic' && shown('grid')) html += '<section class="card"><div class="m-head"><h3>Jour par jour</h3></div><div class="table-wrap"><table>' +
       '<thead><tr><th scope="col" style="text-align:left">Jour</th><th scope="col">Kcal</th><th scope="col">Eau L</th><th scope="col">Som.</th><th scope="col">Écran</th><th scope="col">Blue</th><th scope="col">Sport</th></tr></thead>' +
       '<tbody><tr class="goals"><td></td><td>≤ ' + fmtN(GOALS.kcal) + '</td><td>≥ ' + fmtD(GOALS.water, 2) + '</td><td>≥ ' + fmtDurC(GOALS.sleep) + '</td><td>≤ ' + fmtDurC(GOALS.screen) + '</td><td></td><td></td></tr>' + body + '</tbody></table></div></section>';
-    if (shown('bilan')) html += '<section id="fd-bilan" class="card sec' + (foldState.bilan ? ' shut' : '') + '"><div class="m-head fh"><h3>Bilan de la semaine</h3><button class="today-btn" style="min-height:38px" data-action="copy-bilan">Copier</button></div><pre class="bilan" id="bilan">' + esc(bilanText()) + '</pre><p class="note" id="bilan-msg" role="status"></p></section>';
+    if (shown('bilan')) html += '<section id="fd-bilan" class="card sec' + (foldState.bilan ? ' shut' : '') + '"><div class="m-head fh"><h3>Bilan de la semaine</h3><button class="today-btn" style="min-height:38px" data-action="copy-bilan">Copier</button></div><pre class="bilan" id="bilan">' + safeH('bilanText', function () { return esc(bilanText()); }) + '</pre><p class="note" id="bilan-msg" role="status"></p></section>';
     return html;
   }
 
@@ -2438,7 +2445,24 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       ordered.map(function (m) { return '<button class="chip sm" data-action="prog-move" data-move="' + esc(m) + '" aria-pressed="' + (m === progMove) + '">' + esc(m) + '</button>'; }).join('') + '</div></section>';
     var hist = moveHistory(progMove);
     if (!hist.length) return html + '<section class="card"><p class="note">Aucune série enregistrée pour ' + esc(progMove) + '. Ajoute ce mouvement dans une séance de muscu, onglet Jour.</p></section>';
-    var byDate = {};
+    var byDate = {}, bw = !hist.some(function (h) { return h.st.top && h.st.top.w > 0; });
+    /* Mouvement au poids du corps (tractions, dips…) : on suit le max de répétitions au lieu de la charge. */
+    function maxReps(h) { return Math.max.apply(null, h.exo.sets.filter(setDone).map(function (x) { return x.r || 0; }).concat([0])); }
+    if (bw) {
+      hist.forEach(function (h) { var r = maxReps(h); if (!byDate[h.date] || r > byDate[h.date]) byDate[h.date] = r; });
+      var ptsR = Object.keys(byDate).sort().map(function (k) { return { x: k, y: byDate[k] }; });
+      var f0 = ptsR[0].y, l0 = ptsR[ptsR.length - 1].y, rc0 = Math.max.apply(null, ptsR.map(function (p) { return p.y; })), d0 = l0 - f0;
+      html += '<div class="stats4"><div class="tile"><b>' + f0 + '</b><span>départ (reps)</span></div><div class="tile"><b>' + l0 + '</b><span>actuel</span></div><div class="tile"><b class="g">' + rc0 + '</b><span>record</span></div><div class="tile"><b' + (d0 >= 0 ? ' class="g"' : '') + '>' + (d0 >= 0 ? '+' : '') + d0 + '</b><span>évolution</span></div></div>';
+      html += '<section class="card"><div class="m-head"><div><h3>Répétitions max par séance</h3><span class="goal">Mouvement au poids du corps</span></div></div>' + chart(ptsR) + '</section>';
+      html += '<section id="fd-histm" class="card sec' + (foldState.histm ? ' shut' : '') + '"><div class="m-head fh"><h3>Historique</h3><span class="sum">' + plural(hist.length, 'séance') + '</span></div><div>' +
+        hist.slice().reverse().map(function (h) {
+          var sets = h.exo.sets.filter(setDone).map(function (x) { return (x.w ? fmtD(x.w) + '×' : '') + (x.r || 0); }).join(' · ');
+          return '<div class="h-row"><div><div class="h-date">' + cap(fmtLong.format(parse(h.date))) + '</div><div class="h-sets">' + sets + (h.exo.rir != null ? ' · RIR ' + h.exo.rir : '') + '</div></div>' +
+            '<button class="h-top" style="border:0;background:transparent;padding:0" data-action="goto" data-date="' + h.date + '">' + maxReps(h) + ' reps</button></div>';
+        }).join('') + '</div></section>';
+      return html;
+    }
+    hist = hist.filter(function (h) { return h.st.top; });
     hist.forEach(function (h) { var b = byDate[h.date]; if (!b || h.st.top.w > b.top.w) byDate[h.date] = { top: h.st.top, e1rm: h.st.e1rm }; });
     var pts = Object.keys(byDate).sort().map(function (k) { return { x: k, y: byDate[k].top.w, y2: byDate[k].e1rm }; });
     var first = pts[0].y, lastP = pts[pts.length - 1].y, rec = Math.max.apply(null, pts.map(function (p) { return p.y; }));
@@ -3041,11 +3065,11 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     if (!isTyping() || !document.activeElement.closest('#settings')) renderSettings();
     needsRender = false;
     updateHeader();
-    content.innerHTML = view === 'day' ? dayView() : view === 'week' ? weekView() : view === 'race' ? raceView() : view === 'settings' ? '' : progView();
+    content.innerHTML = safeH(view === 'day' ? 'Jour' : view === 'week' ? 'Semaine' : view === 'race' ? 'Objectifs' : 'Progrès', function () { return view === 'day' ? dayView() : view === 'week' ? weekView() : view === 'race' ? raceView() : view === 'settings' ? '' : progView(); });
     content.hidden = view === 'settings';
     $('#settings').hidden = view !== 'settings'; $('#backup').hidden = view !== 'settings';
     var hs = $('#health-slot'); if (hs) { hs.innerHTML = view === 'settings' && settings.health ? healthCard() : ''; hs.hidden = !hs.innerHTML; }
-    if (view === 'day') refreshDay(); else powerCheck();
+    try { if (view === 'day') refreshDay(); else powerCheck(); } catch (e) { try { logEvt('Erreur après affichage : ' + e.message); } catch (x) {} }
   }
   /* Choix ouvert/fermé des objectifs, mémorisé pour de bon (même après fermeture de l'app). */
   function saveFold() { try { localStorage.setItem(LS_FOLD, JSON.stringify(foldState)); } catch (x) {} }

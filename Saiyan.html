@@ -1054,7 +1054,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-11-30b', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-02a', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1478,7 +1478,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function nextRace() { return races.filter(function (r) { return r.date >= todayStr(); })[0] || null; }
   function mainRace() { return races.filter(function (r) { return r.main && r.date >= todayStr(); })[0] || nextRace(); }
   var RACE = { date: '9999-12-31', name: '' };
-  var planEdit = null;
+  var planEdit = null, planMove = null;
   function plannedFor(date) { var d = days[date]; return d ? d.plan : []; }
   function planItemStatus(date, pl) {
     var d = days[date], fam = sportDef(pl.type).fam;
@@ -1857,6 +1857,15 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     });
     fixLinks(planEdit.blocks);
   }
+  /* Déplacer une séance prévue vers un autre jour (ex. muscu du vendredi passée au samedi). */
+  function moveBox(ds, pl) {
+    var ws = weekStart(ds), opts = [];
+    for (var i = -1; i < 14; i++) { var d0 = addDays(ws, i); if (d0 !== ds && d0 >= todayStr()) opts.push(d0); }
+    opts = opts.slice(0, 10);
+    return '<div class="plan-ed" style="margin:6px 0 10px"><div class="sub" style="margin:0">Déplacer « ' + esc(sportDef(pl.type).label) + ' » au :</div><div class="chips">' +
+      opts.map(function (d0) { var dt = parse(d0); return '<button class="chip sm" data-action="plan-move-to" data-to="' + d0 + '">' + cap(fmtWd.format(dt).replace('.', '')) + ' ' + dt.getDate() + '</button>'; }).join('') +
+      '</div><div class="m-row"><input id="pm-date" type="date" value="" aria-label="Autre date" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface)"><button class="pe-save" data-action="plan-move-to" data-to="">Déplacer</button><button class="pe-cancel" data-action="plan-move-cancel">Annuler</button></div></div>';
+  }
   function planCard() {
     var ws = weekStart(cur), dr = daysToRace(), done = 0, total = 0;
     var rows = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
@@ -1866,7 +1875,9 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
         if (st.s !== 'off') { total++; if (st.s === 'good') done++; }
         return '<div class="pi ' + sportDef(pl.type).fam + '"><button class="pi-main" data-action="plan-edit" data-date="' + ds + '" data-pid="' + pl.id + '"><span>' + sportDef(pl.type).label + (pl.min ? ' · ' + fmtDur(pl.min) : '') + (pl.km ? ' · ' + fmtD(pl.km, 1) + ' km' : '') + '</span>' + (pl.note ? '<small>' + esc(pl.note) + '</small>' : '') + planDetailLines(pl).map(function (l) { return '<small>• ' + esc(l) + '</small>'; }).join('') + '</button>' +
           '<span class="ps ' + (st.ok ? 'good' : st.s === 'idle' ? '' : st.s) + '">' + st.t + '</span>' +
-          '<button class="icon-btn tiny" data-action="plan-del" data-date="' + ds + '" data-pid="' + pl.id + '" aria-label="Retirer la séance prévue">×</button></div>';
+          '<button class="icon-btn tiny" data-action="plan-move" data-date="' + ds + '" data-pid="' + pl.id + '" aria-label="Déplacer la séance" title="Déplacer">⇄</button>' +
+          '<button class="icon-btn tiny" data-action="plan-del" data-date="' + ds + '" data-pid="' + pl.id + '" aria-label="Retirer la séance prévue">×</button></div>' +
+          (planMove && planMove.date === ds && planMove.pid === pl.id ? moveBox(ds, pl) : '');
       }).join('');
       var editing = planEdit && planEdit.date === ds;
       return '<div class="pday' + (ds === todayStr() ? ' today' : '') + (!items.length && !editing ? ' empty' : '') + '"><div class="pday-head"><button class="pd" data-action="goto" data-date="' + ds + '">' + cap(fmtWd.format(dt).replace('.', '')) + ' ' + dt.getDate() + '</button>' +
@@ -3230,7 +3241,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     if (!b) return;
     if (b.dataset.action === 'ring') { var tg = $('#m-' + b.dataset.k); if (tg) { if (tg.classList.contains('shut')) { foldState['obj-' + b.dataset.k] = 'open'; saveFold(); tg.classList.remove('shut'); } tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
     var a = b.dataset.action, d, s, ex;
-    if (a === 'prev' || a === 'next' || a === 'tab' || a === 'goto' || a === 'today') { planEdit = null; raceEdit = null; objEdit = null; }
+    if (a === 'prev' || a === 'next' || a === 'tab' || a === 'goto' || a === 'today') { planEdit = null; planMove = null; raceEdit = null; objEdit = null; }
     if (a === 'prev' || a === 'next') {
       var step = (view === 'week' ? 7 : 1) * (a === 'next' ? 1 : -1);
       cur = addDays(cur, step); render(); window.scrollTo(0, 0);
@@ -3434,6 +3445,24 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       var ix = pdd.plan.map(function (x) { return x.id; }).indexOf(item.id);
       if (ix >= 0) pdd.plan[ix] = item; else pdd.plan.push(item);
       touch(planEdit.date); planEdit = null; render();
+    }
+    else if (a === 'plan-move') { planMove = planMove && planMove.pid === b.dataset.pid ? null : { date: b.dataset.date, pid: b.dataset.pid }; planEdit = null; render(); }
+    else if (a === 'plan-move-cancel') { planMove = null; render(); }
+    else if (a === 'plan-move-to') {
+      var to = b.dataset.to || ($('#pm-date') && $('#pm-date').value);
+      if (!planMove || !to) { if ($('#pm-date')) $('#pm-date').focus(); return; }
+      var fromD = get(planMove.date), item = fromD.plan.filter(function (x) { return x.id === planMove.pid; })[0];
+      if (item && to !== planMove.date) {
+        fromD.plan = fromD.plan.filter(function (x) { return x.id !== planMove.pid; });
+        var toD = get(to);
+        /* Le jour d'arrivée était marqué repos/récup : la séance prend sa place. */
+        toD.plan = toD.plan.filter(function (x) { return !isOff(x.type) || x.type === 'malade'; });
+        toD.plan.push(item);
+        if (!fromD.plan.length) fromD.plan.push({ id: uid('p'), type: 'repos', min: null, km: null, note: '', exos: [], blocks: [] });
+        touch(planMove.date); touch(to);
+        logEvt('Séance déplacée ' + planMove.date + ' → ' + to);
+      }
+      planMove = null; cur = to; render();
     }
     else if (a === 'plan-del') {
       var pd = get(b.dataset.date);

@@ -454,6 +454,18 @@ function delPlat(id){
 }
 
 // ── INIT ──────────────────────────────────────────────
+// ── CHANGEMENT DE JOUR ────────────────────────────────
+// L'iPhone garde l'app ouverte en arrière-plan : quand le jour change, on revient sur la semaine en cours.
+let shownDay=iso(new Date());
+function dayCheck(){
+  const t=iso(new Date());if(t===shownDay)return;
+  const ae=document.activeElement;if(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&document.visibilityState==='visible')return;
+  shownDay=t;offset=0;openDays=new Set();render();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck();});
+window.addEventListener('pageshow',dayCheck);window.addEventListener('focus',dayCheck);
+setInterval(dayCheck,60000);
+
 ingRows();
 render();
 </script>

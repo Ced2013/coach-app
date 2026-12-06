@@ -550,6 +550,16 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; co
     if (f === 'pid') { ls[li].pid = el.value; var np = plat(el.value); ls[li].mult = isGr(np) ? (np.typ || 100) / 100 : 1; } else if (f === 'grams') ls[li].mult = (num(el.value) || 100) / 100; else ls[li].mult = num(el.value) || 1;
     setSlot(di, si, { lines: ls }); render();
   });
+  /* L'app reste ouverte en arrière-plan sur iPhone : quand le jour change, on revient sur la semaine en cours et on ouvre le bon jour. */
+  var shownDay = iso(new Date());
+  function dayCheck() {
+    var t = iso(new Date()); if (t === shownDay) return;
+    var ae = document.activeElement; if (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && document.visibilityState === 'visible') return;
+    shownDay = t; offset = 0; openDays = {}; render();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dayCheck(); });
+  window.addEventListener('pageshow', dayCheck); window.addEventListener('focus', dayCheck);
+  setInterval(dayCheck, 60000);
   render();
 })();
 </script>

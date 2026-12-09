@@ -621,6 +621,13 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
 .card.quote .q-mark { position: absolute; left: 12px; top: 2px; font: 400 48px/1 'Bebas Neue', Georgia, serif; color: var(--accent); opacity: .7; }
 .card.quote p { margin: 0; font-size: 15px; line-height: 1.45; font-style: italic; color: var(--ink); }
 html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
+.card.fatg .fg-bar { position: relative; height: 22px; border-radius: 11px; background: var(--surface-2); overflow: hidden; margin: 10px 0 12px; }
+.card.fatg .fg-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 11px; background: linear-gradient(90deg, #E0A04A, #C8862A 60%, #2E7D4F); transition: width .5s ease; }
+.card.fatg .fg-bar b { position: absolute; top: 4px; bottom: 4px; width: 2px; background: rgba(255,255,255,.55); }
+.card.fatg .fg-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.card.fatg .fg-nums strong { display: block; font: 400 24px/1.05 'Bebas Neue', var(--font-display); letter-spacing: .03em; }
+.card.fatg .fg-nums span { font-size: 11.5px; color: var(--muted); }
+.card.fatg .note b.g { color: #2E7D4F; } .card.fatg .note b.r { color: #B23A3A; }
 </style>
 </head>
 <body>
@@ -893,7 +900,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   function cleanGoals(o) { var g = {}; BODY.forEach(function (b) { var v = num(o[b.k]); if (v != null && v > 0) g[b.k] = v; }); return g; }
   var LS_SET = 'ced-routines-settings';
   var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
-    ['quote', 'Phrase du jour', 'Jour'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
+    ['quote', 'Phrase du jour', 'Jour'], ['fatg', 'Jauge de sèche', 'Jour'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
   var settings = cleanSettings({});
   try { var s0 = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s0 && typeof s0 === 'object') settings = cleanSettings(s0); } catch (e) {}
   function inRange(v, lo, hi, def) { v = num(v); return v != null && v >= lo && v <= hi ? v : def; }
@@ -907,6 +914,8 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       sleep: Math.round(inRange(o.sleep, 240, 720, 450)),
       screen: Math.round(inRange(o.screen, 15, 900, 300)),
       coffee: Math.round(inRange(o.coffee, 0, 10, 3)),
+      fatKg: Math.round(inRange(o.fatKg, 1, 40, 8) * 2) / 2,
+      fatStart: /^\d{4}-\d{2}-\d{2}$/.test(o.fatStart || '') ? o.fatStart : '2026-11-30',
       health: o.health === true,
       hide: (function () { var h = {}; if (o.hide && typeof o.hide === 'object') SECTIONS.forEach(function (x) { if (o.hide[x[0]] === true) h[x[0]] = true; }); return h; })(),
       style: ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif'].indexOf(o.style) >= 0 ? o.style : 'classic',
@@ -1067,7 +1076,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09d', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09e', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1773,6 +1782,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       '<div class="rings">' + sk.map(function (k) { return [k, k === 'sport' ? 'Sport' : KLAB[k]]; }).map(function (r) {
         return '<button class="ring" id="ring-' + r[0] + '" data-action="ring" data-k="' + r[0] + '" aria-label="' + r[1] + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span>' + r[1] + '</span></button>';
       }).join('') + '</div></section>';
+    if (shown('fatg')) html += safeH('Jauge', function () { return fatCard(); });
     html += metric('kcal', 'Calories', 'Objectif ' + fmtN(GOALS.kcal) + ' kcal',
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;width:100%"><div><span class="sub">Consommées</span><br><label class="field"><span class="sr">Calories consommées</span><input id="in-kcal" data-field="kcal" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="' + val(d.kcal) + '" style="width:3.4em"><span class="unit">kcal</span></label></div>' +
       '<div><span class="sub">Dépensées</span><br><label class="field"><span class="sr">Calories dépensées</span><input id="in-kcalOut" data-field="kcalOut" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="' + val(d.kcalOut) + '" style="width:3.4em"><span class="unit">kcal</span></label></div></div>',
@@ -2272,6 +2282,33 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
   /* ---------- bilan énergétique ---------- */
   var KCAL_PER_KG = 7700;
+  /* Jauge de sèche : chaque jour, déficit (dépensées − mangées) ajouté, excédent retiré. 1 kg de gras ≈ 7 700 kcal. */
+  var KCAL_KG = 7700;
+  function fatGauge(upto) {
+    var goal = settings.fatKg * KCAL_KG, sum = 0, n = 0, miss = 0, last7 = [], yb = null;
+    Object.keys(days).sort().forEach(function (k) {
+      if (k < settings.fatStart || k > upto) return;
+      var b = balance(days[k]);
+      if (b == null) { if (k < upto && hasLog(days[k])) miss++; return; }
+      sum += b; n++; if (daysBetween(k, upto) <= 7 && k < upto) last7.push(b);
+      if (k === addDays(upto, -1)) yb = b;
+    });
+    var avg = last7.length >= 3 ? last7.reduce(function (a, x) { return a + x; }, 0) / last7.length : null;
+    return { goal: goal, sum: sum, n: n, miss: miss, avg: avg, yb: yb, pct: Math.max(0, Math.min(100, sum / goal * 100)) };
+  }
+  function fatCard() {
+    var g = fatGauge(cur), kg = g.sum / KCAL_KG, left = Math.max(0, g.goal - g.sum), eta = '';
+    if (g.sum >= g.goal) eta = 'Objectif atteint 🎉';
+    else if (g.avg != null && g.avg > 50) { var dd = Math.ceil(left / g.avg); eta = 'À ce rythme (' + fmtN(Math.round(g.avg)) + ' kcal/j sur 7 jours) : objectif vers le ' + fmtLong.format(parse(addDays(cur, dd))); }
+    else if (g.avg != null) eta = 'Sur 7 jours, le bilan est à l\'équilibre ou en excédent : la jauge ne monte plus.';
+    var pill = g.sum >= g.goal ? 'good' : g.sum < 0 ? 'bad' : 'idle';
+    return '<section class="card fatg"><div class="m-head"><div><h3>Jauge de sèche</h3><span class="goal">Objectif ' + fmtD(settings.fatKg) + ' kg de gras = ' + fmtN(g.goal) + ' kcal de déficit · depuis le ' + fmtLong.format(parse(settings.fatStart)) + '</span></div><span class="pill ' + pill + '">' + Math.round(g.pct) + ' %</span></div>' +
+      '<div class="fg-bar" role="img" aria-label="' + Math.round(g.pct) + ' % de la jauge"><i style="width:' + g.pct.toFixed(1) + '%"></i>' + [25, 50, 75].map(function (x) { return '<b style="left:' + x + '%"></b>'; }).join('') + '</div>' +
+      '<div class="fg-nums"><div><strong>' + (g.sum < 0 ? '−' : '') + fmtN(Math.abs(Math.round(g.sum))) + '</strong><span>kcal cumulées</span></div><div><strong>' + (kg < 0 ? '−' : '≈ ') + fmtD(Math.abs(Math.round(kg * 10) / 10)) + ' kg</strong><span>de gras</span></div><div><strong>' + fmtN(Math.round(left)) + '</strong><span>kcal restantes</span></div></div>' +
+      (g.yb != null ? '<p class="note">Hier : <b class="' + (g.yb >= 0 ? 'g' : 'r') + '">' + (g.yb >= 0 ? '+' : '−') + fmtN(Math.abs(Math.round(g.yb))) + ' kcal</b> ' + (g.yb >= 0 ? 'dans la jauge' : 'retirées de la jauge') + '</p>' : '') +
+      (eta ? '<p class="note">' + eta + '</p>' : '') +
+      '<p class="note">Estimation : les calories dépensées de la montre ne sont pas exactes à 100 %. ' + (g.miss ? plural(g.miss, 'jour') + ' sans les deux valeurs (mangées + dépensées) non compté' + (g.miss > 1 ? 's' : '') + '. ' : '') + 'Réglages pour changer l\'objectif ou la date de départ.</p></section>';
+  }
   function balance(d) { return d && d.kcal != null && d.kcalOut != null ? d.kcalOut - d.kcal : null; }
   function balTxt(d) {
     var b = balance(d);
@@ -3681,6 +3718,8 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       gRow('water', 'Hydratation min', 'L', settings.water, 0.25) +
       gRow('sleep', 'Sommeil min', 'h', Math.round(settings.sleep / 60 * 100) / 100, 0.25, '7,5 = 7 h 30') +
       gRow('coffee', 'Cafés max', 'cafés', settings.coffee, 1) +
+      gRow('fatKg', 'Jauge de sèche : gras à perdre', 'kg', settings.fatKg, 0.5, '1 kg ≈ 7 700 kcal') +
+      '<div class="m-row" style="justify-content:space-between"><div><span class="sub">Jauge de sèche : départ</span></div><label class="field mini"><span class="sr">Date de départ de la jauge</span><input data-goal="fatStart" type="date" value="' + settings.fatStart + '"></label></div>' +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +
       '<div class="m-head"><div><h3>Entraînement</h3><span class="goal">FC max pour les zones · durée du repos entre séries</span></div></div>' +
       '<div class="m-row"><span class="sub" style="flex:1">FC max</span><label class="field mini"><span class="sr">FC max</span><input data-field="fcmax" type="number" inputmode="numeric" min="140" max="230" step="1" value="' + settings.fcmax + '"><span class="unit">bpm</span></label></div>' +
@@ -3706,7 +3745,8 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
     var gk = e.target.dataset.goal;
     if (gk) {
       var v0 = num(e.target.value), o = JSON.parse(JSON.stringify(settings));
-      if (v0 != null) o[gk] = gk === 'sleep' || gk === 'screen' ? v0 * 60 : v0;
+      if (gk === 'fatStart') o.fatStart = e.target.value;
+      else if (v0 != null) o[gk] = gk === 'sleep' || gk === 'screen' ? v0 * 60 : v0;
       settings = cleanSettings(o); saveGoals(); renderSettings(); render();
       var m = $('#set-msg'); if (m) m.textContent = 'Objectif enregistré.';
       return;

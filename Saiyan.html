@@ -900,7 +900,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   function cleanGoals(o) { var g = {}; BODY.forEach(function (b) { var v = num(o[b.k]); if (v != null && v > 0) g[b.k] = v; }); return g; }
   var LS_SET = 'ced-routines-settings';
   var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
-    ['quote', 'Phrase du jour', 'Jour'], ['fatg', 'Jauge de sèche', 'Jour'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
+    ['quote', 'Phrase du jour', 'Jour'], ['fatg', 'Jauge de sèche', 'Progrès'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
   var settings = cleanSettings({});
   try { var s0 = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s0 && typeof s0 === 'object') settings = cleanSettings(s0); } catch (e) {}
   function inRange(v, lo, hi, def) { v = num(v); return v != null && v >= lo && v <= hi ? v : def; }
@@ -1076,7 +1076,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09e', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09f', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1782,7 +1782,6 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       '<div class="rings">' + sk.map(function (k) { return [k, k === 'sport' ? 'Sport' : KLAB[k]]; }).map(function (r) {
         return '<button class="ring" id="ring-' + r[0] + '" data-action="ring" data-k="' + r[0] + '" aria-label="' + r[1] + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span>' + r[1] + '</span></button>';
       }).join('') + '</div></section>';
-    if (shown('fatg')) html += safeH('Jauge', function () { return fatCard(); });
     html += metric('kcal', 'Calories', 'Objectif ' + fmtN(GOALS.kcal) + ' kcal',
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;width:100%"><div><span class="sub">Consommées</span><br><label class="field"><span class="sr">Calories consommées</span><input id="in-kcal" data-field="kcal" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="' + val(d.kcal) + '" style="width:3.4em"><span class="unit">kcal</span></label></div>' +
       '<div><span class="sub">Dépensées</span><br><label class="field"><span class="sr">Calories dépensées</span><input id="in-kcalOut" data-field="kcalOut" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="' + val(d.kcalOut) + '" style="width:3.4em"><span class="unit">kcal</span></label></div></div>',
@@ -2297,9 +2296,9 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
     return { goal: goal, sum: sum, n: n, miss: miss, avg: avg, yb: yb, pct: Math.max(0, Math.min(100, sum / goal * 100)) };
   }
   function fatCard() {
-    var g = fatGauge(cur), kg = g.sum / KCAL_KG, left = Math.max(0, g.goal - g.sum), eta = '';
+    var ref = todayStr(), g = fatGauge(ref), kg = g.sum / KCAL_KG, left = Math.max(0, g.goal - g.sum), eta = '';
     if (g.sum >= g.goal) eta = 'Objectif atteint 🎉';
-    else if (g.avg != null && g.avg > 50) { var dd = Math.ceil(left / g.avg); eta = 'À ce rythme (' + fmtN(Math.round(g.avg)) + ' kcal/j sur 7 jours) : objectif vers le ' + fmtLong.format(parse(addDays(cur, dd))); }
+    else if (g.avg != null && g.avg > 50) { var dd = Math.ceil(left / g.avg); eta = 'À ce rythme (' + fmtN(Math.round(g.avg)) + ' kcal/j sur 7 jours) : objectif vers le ' + fmtLong.format(parse(addDays(ref, dd))); }
     else if (g.avg != null) eta = 'Sur 7 jours, le bilan est à l\'équilibre ou en excédent : la jauge ne monte plus.';
     var pill = g.sum >= g.goal ? 'good' : g.sum < 0 ? 'bad' : 'idle';
     return '<section class="card fatg"><div class="m-head"><div><h3>Jauge de sèche</h3><span class="goal">Objectif ' + fmtD(settings.fatKg) + ' kg de gras = ' + fmtN(g.goal) + ' kcal de déficit · depuis le ' + fmtLong.format(parse(settings.fatStart)) + '</span></div><span class="pill ' + pill + '">' + Math.round(g.pct) + ' %</span></div>' +
@@ -2514,7 +2513,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
   function progView() {
     var pwc = powerCard();
-    return pwc + progView0();
+    return pwc + (shown('fatg') ? safeH('Jauge', function () { return fatCard(); }) : '') + progView0();
   }
   function progView0() {
     if (progTab === 'body') return bodyView();

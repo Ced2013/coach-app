@@ -740,7 +740,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   var WATCH_START = '2026-09-23';
   function okHr(v) { return v != null && v >= 30 && v <= 100 ? v : null; }
   function okHrv(v) { return v != null && v >= 5 && v <= 300 ? v : null; }
-  function emptyDay(date) { return { date: date, kcal: null, water: null, sleepMin: null, screenMin: null, blue: false, blueMin: null, weight: null, fat: null, muscle: null, musclePct: null, waist: null, kcalOut: null, hrRest: null, hrv: null, coffee: null, coffeeCut: null, note: '', meals: [], cheats: [], extras: [], plan: [], sports: [] }; }
+  function emptyDay(date) { return { date: date, kcal: null, water: null, sleepMin: null, screenMin: null, phoneDown: null, blue: false, blueMin: null, weight: null, fat: null, muscle: null, musclePct: null, waist: null, kcalOut: null, hrRest: null, hrv: null, coffee: null, coffeeCut: null, note: '', meals: [], cheats: [], extras: [], plan: [], sports: [] }; }
   function normSet(x) { var o = { w: num(x && x.w), r: num(x && x.r) }; if (x && num(x.t)) o.t = num(x.t); return o; }
   function normExo(e) {
     var o = { id: String(e.id || uid('e')), move: String(e.move || ''), rir: num(e.rir), sets: Array.isArray(e.sets) ? e.sets.map(normSet) : [] };
@@ -827,7 +827,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
   function normalize(o, date) {
     var e = emptyDay(date);
-    e.kcal = num(o.kcal); e.water = num(o.water); e.sleepMin = num(o.sleepMin); if (e.sleepMin != null && e.sleepMin > 1200) e.sleepMin = null; e.screenMin = num(o.screenMin);
+    e.kcal = num(o.kcal); e.water = num(o.water); e.sleepMin = num(o.sleepMin); if (e.sleepMin != null && e.sleepMin > 1200) e.sleepMin = null; e.screenMin = num(o.screenMin); e.phoneDown = o.phoneDown === true ? true : o.phoneDown === false ? false : null;
     e.blue = !!o.blue; e.blueMin = num(o.blueMin); if (num(o._u)) e._u = num(o._u);
     e.weight = num(o.weight); e.fat = num(o.fat); e.muscle = num(o.muscle); e.musclePct = num(o.musclePct); e.waist = num(o.waist); e.kcalOut = num(o.kcalOut);
     e.hrRest = date >= WATCH_START ? okHr(num(o.hrRest)) : null; e.hrv = date >= WATCH_START ? okHrv(num(o.hrv)) : null; e.coffee = num(o.coffee); e.coffeeCut = o.coffeeCut === true ? true : o.coffeeCut === false ? false : null; e.note = o.note ? String(o.note).slice(0, 3000) : '';
@@ -845,7 +845,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     return e;
   }
   function hasData(d) { return hasLog(d) || d.plan.length > 0; }
-  function hasLog(d) { return !!d.note || d.coffeeCut != null || d.kcalOut != null || d.kcal != null || d.water != null || d.sleepMin != null || d.screenMin != null || d.blue || d.blueMin != null || hasBody(d) || d.hrRest != null || d.hrv != null || d.coffee != null || d.meals.length > 0 || (d.cheats || []).length > 0 || (d.extras || []).length > 0 || d.sports.length > 0; }
+  function hasLog(d) { return !!d.note || d.coffeeCut != null || d.kcalOut != null || d.kcal != null || d.water != null || d.sleepMin != null || d.screenMin != null || d.phoneDown != null || d.blue || d.blueMin != null || hasBody(d) || d.hrRest != null || d.hrv != null || d.coffee != null || d.meals.length > 0 || (d.cheats || []).length > 0 || (d.extras || []).length > 0 || d.sports.length > 0; }
   function hasBody(d) { return d.weight != null || d.fat != null || d.muscle != null || d.musclePct != null || d.waist != null; }
   function get(date) { return days[date] || (days[date] = emptyDay(date)); }
   /* Journées sans séance qu'on peut prévoir : elles ne comptent ni comme séance ni comme raté. */
@@ -1054,7 +1054,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-02a', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09a', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1277,6 +1277,8 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- évaluation des objectifs ---------- */
+  var PHONE_START = '2026-12-09';
+  function phoneTxt(d, short) { return d.phoneDown === true ? (short ? '✓' : 'posé à 21 h') : d.phoneDown === false ? (short ? '✗' : 'pas posé') : d.date < PHONE_START && d.screenMin != null ? (short ? fmtDurC(d.screenMin) : 'écran ' + fmtDur(d.screenMin)) : ''; }
   function evalDay(d) {
     var past = d.date < todayStr(), filled = hasLog(d), e = {};
     if (d.kcal == null) e.kcal = { s: 'idle', t: 'À renseigner', p: 0 };
@@ -1288,7 +1290,10 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     if (d.sleepMin == null) e.sleep = { s: 'idle', t: 'À renseigner', p: 0 };
     else if (d.sleepMin >= GOALS.sleep) e.sleep = { s: 'good', t: 'Objectif atteint', p: 1 };
     else e.sleep = { s: past ? 'bad' : 'idle', t: 'Il manque ' + fmtDur(GOALS.sleep - d.sleepMin), p: d.sleepMin / GOALS.sleep };
-    if (d.screenMin == null) e.screen = { s: 'idle', t: 'À renseigner', p: 0 };
+    /* Depuis le 9/12 : on ne mesure plus le temps d'écran, seulement « portable posé à 21 h ». Avant, l'historique garde l'ancien critère. */
+    if (d.phoneDown === true) e.screen = { s: 'good', t: 'Posé à 21 h', p: 1 };
+    else if (d.phoneDown === false) e.screen = { s: 'bad', t: 'Pas posé à 21 h', p: 0 };
+    else if (d.date >= PHONE_START || d.screenMin == null) e.screen = { s: 'idle', t: 'À renseigner', p: 0 };
     else if (d.screenMin <= GOALS.screen) e.screen = { s: 'good', t: 'Marge ' + fmtDur(GOALS.screen - d.screenMin), p: d.screenMin / GOALS.screen };
     else e.screen = { s: 'bad', t: '+' + fmtDur(d.screenMin - GOALS.screen), p: 1 };
     if (d.blue) e.blue = { s: 'good', t: 'Faite', p: 1 };
@@ -1329,7 +1334,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     if (k === 'kcal') return d.kcal == null ? '' : fmtN(d.kcal) + ' / ' + fmtN(GOALS.kcal) + ' kcal' + (d.kcalOut != null ? ' · ' + fmtN(d.kcalOut) + ' dépensées' : '');
     if (k === 'water') return d.water == null ? '' : fmtD(d.water, 2) + ' / ' + fmtD(GOALS.water) + ' L';
     if (k === 'sleep') return d.sleepMin == null ? '' : fmtDur(d.sleepMin) + ' / ' + fmtDur(GOALS.sleep);
-    if (k === 'screen') return d.screenMin == null ? '' : fmtDur(d.screenMin) + ' / ' + fmtDur(GOALS.screen) + ' max';
+    if (k === 'screen') return phoneTxt(d, false);
     if (k === 'blue') return d.blue ? 'Sortie faite' + (d.blueMin ? ' · ' + fmtDur(d.blueMin) : '') : '';
     return '';
   }
@@ -1744,7 +1749,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     });
     html += '<div id="pw-mini">' + powerMini() + '</div>';
     html += '<section class="card score"><div><div class="score-num" id="score-num">0/5</div><div class="score-lbl">objectifs tenus aujourd\'hui</div></div><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>' +
-      '<div class="rings">' + [['kcal', 'Calories'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Écran'], ['blue', 'Blue']].map(function (r) {
+      '<div class="rings">' + [['kcal', 'Calories'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Portable'], ['blue', 'Blue']].map(function (r) {
         return '<button class="ring" id="ring-' + r[0] + '" data-action="ring" data-k="' + r[0] + '" aria-label="' + r[1] + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span>' + r[1] + '</span></button>';
       }).join('') + '</div></section>';
     html += metric('kcal', 'Calories', 'Objectif ' + fmtN(GOALS.kcal) + ' kcal',
@@ -1755,7 +1760,8 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       '<label class="field"><span class="sr">Eau bue, en litres</span><input id="in-water" data-field="water" type="number" inputmode="decimal" min="0" step="0.05" placeholder="0" value="' + val(d.water) + '"><span class="unit">L</span></label>',
       '<div class="quick"><button data-action="water" data-delta="-0.25">−0,25 L</button><button data-action="water" data-delta="0.25">+0,25 L</button><button data-action="water" data-delta="0.5">+0,5 L</button></div>');
     html += metric('sleep', 'Sommeil', 'Objectif ' + fmtDur(GOALS.sleep), durField('sleep', d.sleepMin));
-    html += metric('screen', 'Temps d\'écran', 'Objectif moins de ' + fmtDur(GOALS.screen), durField('screen', d.screenMin));
+    html += metric('screen', 'Portable posé', 'À 21 h, le portable reste en bas',
+      '<div class="seg" role="group" aria-label="Portable posé à 21 h"><button data-action="phone" data-val="1" id="phone-yes">Posé à 21 h</button><button data-action="phone" data-val="0" id="phone-no">Pas posé</button></div>');
     html += metric('blue', 'Sortie Blue', 'Une sortie par jour',
       '<div class="seg" role="group" aria-label="Sortie Blue"><button data-action="blue" data-val="1" id="blue-yes">Faite</button><button data-action="blue" data-val="0" id="blue-no">Pas faite</button></div>' +
       '<label class="field mini"><span class="sr">Durée de la sortie en minutes</span><input id="in-blueMin" data-field="blueMin" type="number" inputmode="numeric" min="0" step="5" placeholder="0" value="' + val(d.blueMin) + '"><span class="unit">min</span></label>');
@@ -1997,7 +2003,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       '<p class="pw-note">' + (nx ? 'Encore ' + fmtN(nx[0] - ps.tot) + ' pts avant <b>' + nx[1] + '</b>' : 'Niveau maximal atteint 🔥') + '</p>' +
       (ps.relance ? '<p class="pw-note">Hier a été compliqué : si tu fais au moins 4 cases vertes aujourd\'hui, tes points comptent double.</p>' : '') +
       '<details class="pw-how"><summary>Comment gagner des points</summary><ul>' +
-      '<li>Case verte (kcal, eau, sommeil, écran, Blue) : 10</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée à 4 cases vertes ou plus : +10</li>' +
+      '<li>Case verte (kcal, eau, sommeil, portable posé, Blue) : 10</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée à 4 cases vertes ou plus : +10</li>' +
       '<li>Semaine sous 7 écarts : +50 · semaine à 35/42 : +40, à 42/42 : +100</li><li>Chaque cm de tour de taille perdu : +25</li>' +
       '<li><b>Relance</b> : le lendemain d\'un mauvais jour (moins de 3 cases vertes ou 2 écarts), une journée à 4 cases vertes ou plus compte double.</li><li>Les points ne se perdent jamais.</li></ul></details>';
     h += '<div class="pw-rw"><div class="pw-sub">Mes récompenses</div>';
@@ -2050,7 +2056,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     L.push('📋 Hier (' + fd(y) + ')');
     L.push(mark(ev, 'kcal') + ' Calories mangées : ' + (d.kcal != null ? fmtN(d.kcal) + ' kcal' : '—') + ' (objectif ' + fmtN(GOALS.kcal) + ')' + (d.kcalOut != null ? ' · dépensées ' + fmtN(d.kcalOut) + ' kcal' + (d.kcal != null ? ' · bilan ' + (d.kcal - d.kcalOut > 0 ? '+' : '') + fmtN(d.kcal - d.kcalOut) : '') : ''));
     L.push(mark(ev, 'water') + ' Eau : ' + (d.water != null ? fmtL(d.water) : '—'));
-    L.push(mark(ev, 'screen') + ' Écran : ' + (d.screenMin != null ? fmtDur(d.screenMin) : '—'));
+    L.push(mark(ev, 'screen') + ' Portable à 21 h : ' + (phoneTxt(d, false) || '—'));
     L.push(mark(ev, 'blue') + ' Sortie Blue : ' + (d.blue ? 'faite' + (d.blueMin ? ' (' + d.blueMin + ' min)' : '') : 'non'));
     var meals = MEALS.map(function (m, i) { return (d.meals.indexOf(i) >= 0 ? '✓' : (d.cheats || []).indexOf(i) >= 0 ? '✗' : '–') + ' ' + m[0]; });
     L.push('🍽 Repas : ' + meals.join(' · '));
@@ -2154,14 +2160,14 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
         cell('kcal', d.kcal == null ? '–' : fmtN(d.kcal)) +
         cell('water', d.water == null ? '–' : fmtD(d.water, 2)) +
         cell('sleep', d.sleepMin == null ? '–' : fmtDurC(d.sleepMin)) +
-        cell('screen', d.screenMin == null ? '–' : fmtDurC(d.screenMin)) +
+        cell('screen', phoneTxt(d, true) || '–') +
         '<td class="' + (e.blue.s === 'idle' ? '' : e.blue.s) + '" aria-label="' + e.blue.t + '">' + (d.blue ? '✓' : '–') + '</td>' +
         '<td>' + sp + '</td></tr>';
     }).join('');
     html = (shown('plan') ? fold('plan', safeH('planCard', function () { return planCard(); })) : '') + (settings.style !== 'classic' && shown('grid') ? fold('grid', safeH('weekGrid', function () { return weekGrid(dates); })) : '') + (shown('greens') ? fold('greens', safeH('greensCard', function () { return greensCard(); })) : '') + (shown('mealsw') ? fold('mealsw', safeH('mealsWeekCard', function () { return mealsWeekCard(); })) : '') + html;
     if (settings.style === 'classic' && shown('grid')) html += '<section class="card"><div class="m-head"><h3>Jour par jour</h3></div><div class="table-wrap"><table>' +
-      '<thead><tr><th scope="col" style="text-align:left">Jour</th><th scope="col">Kcal</th><th scope="col">Eau L</th><th scope="col">Som.</th><th scope="col">Écran</th><th scope="col">Blue</th><th scope="col">Sport</th></tr></thead>' +
-      '<tbody><tr class="goals"><td></td><td>≤ ' + fmtN(GOALS.kcal) + '</td><td>≥ ' + fmtD(GOALS.water, 2) + '</td><td>≥ ' + fmtDurC(GOALS.sleep) + '</td><td>≤ ' + fmtDurC(GOALS.screen) + '</td><td></td><td></td></tr>' + body + '</tbody></table></div></section>';
+      '<thead><tr><th scope="col" style="text-align:left">Jour</th><th scope="col">Kcal</th><th scope="col">Eau L</th><th scope="col">Som.</th><th scope="col">Port.</th><th scope="col">Blue</th><th scope="col">Sport</th></tr></thead>' +
+      '<tbody><tr class="goals"><td></td><td>≤ ' + fmtN(GOALS.kcal) + '</td><td>≥ ' + fmtD(GOALS.water, 2) + '</td><td>≥ ' + fmtDurC(GOALS.sleep) + '</td><td>21 h</td><td></td><td></td></tr>' + body + '</tbody></table></div></section>';
     if (shown('bilan')) html += '<section id="fd-bilan" class="card sec' + (foldState.bilan ? ' shut' : '') + '"><div class="m-head fh"><h3>Bilan de la semaine</h3><button class="today-btn" style="min-height:38px" data-action="copy-bilan">Copier</button></div><pre class="bilan" id="bilan">' + safeH('bilanText', function () { return esc(bilanText()); }) + '</pre><p class="note" id="bilan-msg" role="status"></p></section>';
     return html;
   }
@@ -2169,14 +2175,14 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function famLetter(t) { var d0 = sportDef(t), f = d0.fam; return f === 'off' ? d0.l : f === 'muscu' ? 'M' : f === 'run' || f === 'race' ? 'R' : f === 'wod' ? 'C' : f === 'bike' ? 'V' : f === 'mob' ? 'Mo' : '?'; }
   function uniqL(a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o.join(''); }
   function weekGrid(dates) {
-    var today = todayStr(), rows = [['kcal', 'Kcal'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Écran'], ['blue', 'Blue']];
+    var today = todayStr(), rows = [['kcal', 'Kcal'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Portable'], ['blue', 'Blue']];
     var ev = dates.map(function (ds) { var d = days[ds] || emptyDay(ds); return { d: d, e: evalDay(d), t: sportTotals(d) }; });
     var h = '<div class="lbl"></div>' + dates.map(function (ds) { var dt = parse(ds); return '<button class="h' + (ds === today ? ' today' : '') + '" data-action="goto" data-date="' + ds + '">' + cap(fmtWd.format(dt).replace('.', '')).slice(0, 3) + '<br>' + dt.getDate() + '</button>'; }).join('');
     function txt(k, d) {
       if (k === 'kcal') return d.kcal == null ? '' : fmtN(d.kcal);
       if (k === 'water') return d.water == null ? '' : fmtD(d.water, 1);
       if (k === 'sleep') return d.sleepMin == null ? '' : fmtDurC(d.sleepMin);
-      if (k === 'screen') return d.screenMin == null ? '' : fmtDurC(d.screenMin);
+      if (k === 'screen') return phoneTxt(d, true);
       return d.blue ? '✓' : '';
     }
     rows.forEach(function (r) {
@@ -3104,6 +3110,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     });
     $('#score-num').textContent = score + '/5';
     var pwm = $('#pw-mini'); if (pwm) pwm.innerHTML = powerMini(); powerCheck();
+    if ($('#phone-yes')) { $('#phone-yes').setAttribute('aria-pressed', d.phoneDown === true); $('#phone-no').setAttribute('aria-pressed', d.phoneDown === false); }
     $('#blue-yes').setAttribute('aria-pressed', d.blue);
     $('#blue-no').setAttribute('aria-pressed', !d.blue);
     var sd = $('#sport-day');
@@ -3248,6 +3255,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     } else if (a === 'today') { cur = todayStr(); render(); }
     else if (a === 'tab') { view = b.dataset.view; render(); window.scrollTo(0, 0); }
     else if (a === 'goto') { cur = b.dataset.date; view = 'day'; render(); window.scrollTo(0, 0); }
+    else if (a === 'phone') { d = get(cur); var pv = b.dataset.val === '1'; d.phoneDown = d.phoneDown === pv ? null : pv; touch(cur); refreshDay(); }
     else if (a === 'blue') { d = get(cur); d.blue = b.dataset.val === '1'; touch(cur); refreshDay(); }
     else if (a === 'water') {
       d = get(cur);
@@ -3640,7 +3648,6 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       gRow('kcal', 'Calories max', 'kcal', settings.kcal, 10) +
       gRow('water', 'Hydratation min', 'L', settings.water, 0.25) +
       gRow('sleep', 'Sommeil min', 'h', Math.round(settings.sleep / 60 * 100) / 100, 0.25, '7,5 = 7 h 30') +
-      gRow('screen', "Temps d'écran max", 'h', Math.round(settings.screen / 60 * 100) / 100, 0.25, '1,5 = 1 h 30') +
       gRow('coffee', 'Cafés max', 'cafés', settings.coffee, 1) +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +
       '<div class="m-head"><div><h3>Entraînement</h3><span class="goal">FC max pour les zones · durée du repos entre séries</span></div></div>' +

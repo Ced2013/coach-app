@@ -160,6 +160,8 @@ html[data-style="saiyan"] .mic-water, html[data-style="saiyan"] #m-water, html[d
 html[data-style="saiyan"] .mic-sleep, html[data-style="saiyan"] #m-sleep, html[data-style="saiyan"] #ring-sleep { --ic: var(--k-sleep); }
 html[data-style="saiyan"] .mic-screen, html[data-style="saiyan"] #m-screen, html[data-style="saiyan"] #ring-screen { --ic: var(--k-screen); }
 html[data-style="saiyan"] .mic-blue, html[data-style="saiyan"] #m-blue, html[data-style="saiyan"] #ring-blue { --ic: var(--k-blue); }
+html[data-style="saiyan"] #ring-meals { --ic: var(--k-nutri); }
+html[data-style="saiyan"] #ring-sport { --ic: var(--k-sport); }
 html[data-style="saiyan"] .mic-reco, html[data-style="saiyan"] #m-reco, html[data-style="saiyan"] #ring-reco { --ic: var(--k-reco); }
 html[data-style="saiyan"] .mic-nutri, html[data-style="saiyan"] #m-nutri, html[data-style="saiyan"] #ring-nutri { --ic: var(--k-nutri); }
 html[data-style="saiyan"] .mic-body, html[data-style="saiyan"] #m-body, html[data-style="saiyan"] #ring-body { --ic: var(--k-body); }
@@ -666,6 +668,13 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   var GOALS = { kcal: 1950, water: 3, sleep: 450, screen: 300, coffee: 3 };
   var SPORT_START = '2026-11-16';
   var KEYS = ['kcal', 'water', 'sleep', 'screen', 'blue'];
+  /* Depuis le 7/12 : cases vertes recentrées sur la transformation physique (calories, sommeil, repas sans écart + sport).
+     Avant cette date, l'historique garde les anciennes cases (eau, écran, Blue) pour ne pas réécrire le passé ni les points. */
+  var GREEN_V2 = '2026-12-07', KEYS2 = ['kcal', 'sleep', 'meals'], ALLK = ['kcal', 'water', 'sleep', 'screen', 'blue', 'meals'];
+  var KLAB = { kcal: 'Calories', water: 'Eau', sleep: 'Sommeil', screen: 'Portable', blue: 'Blue', meals: 'Repas' };
+  function keysFor(ds) { return ds >= GREEN_V2 ? KEYS2 : KEYS; }
+  function dayMax(ds) { return keysFor(ds).length + 1; }
+  function weekMax(ws) { return 7 * dayMax(ws); }
   var SPORTS = [
     { id: 'muscu-haut', label: 'Musculation haut du corps', fam: 'muscu' },
     { id: 'muscu-bas', label: 'Musculation bas du corps', fam: 'muscu' },
@@ -1054,7 +1063,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09a', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09b', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1296,12 +1305,18 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     else if (d.date >= PHONE_START || d.screenMin == null) e.screen = { s: 'idle', t: 'À renseigner', p: 0 };
     else if (d.screenMin <= GOALS.screen) e.screen = { s: 'good', t: 'Marge ' + fmtDur(GOALS.screen - d.screenMin), p: d.screenMin / GOALS.screen };
     else e.screen = { s: 'bad', t: '+' + fmtDur(d.screenMin - GOALS.screen), p: 1 };
+    var nEc = (d.cheats || []).length + (d.extras || []).length, nOk = (d.meals || []).length;
+    if (nEc) e.meals = { s: 'bad', t: plural(nEc, 'écart'), p: 1 };
+    else if (nOk >= MEALS.length) e.meals = { s: 'good', t: 'Sans écart', p: 1 };
+    else if (nOk && past) e.meals = { s: 'good', t: 'Sans écart', p: 1 };
+    else if (nOk) e.meals = { s: 'idle', t: nOk + '/' + MEALS.length + ' repas', p: nOk / MEALS.length };
+    else e.meals = { s: 'idle', t: 'À renseigner', p: 0 };
     if (d.blue) e.blue = { s: 'good', t: 'Faite', p: 1 };
     else if (past && filled) e.blue = { s: 'bad', t: 'Pas de sortie', p: 0 };
     else e.blue = { s: 'idle', t: 'À faire', p: 0 };
     return e;
   }
-  function dayScore(d) { var e = evalDay(d); return KEYS.filter(function (k) { return e[k].s === 'good'; }).length; }
+  function dayScore(d) { var e = evalDay(d); return keysFor(d.date).filter(function (k) { return e[k].s === 'good'; }).length; }
   function sportTotals(d) {
     var n = 0, min = 0;
     if (d.date < SPORT_START) return { n: 0, min: 0 };
@@ -1748,8 +1763,9 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       html += '<section class="card next-race"><div class="m-head"><div><div class="sub">Jour de course</div><h2 style="font:600 19px/1.2 var(--font-display);margin-top:4px">' + esc(r.name) + '</h2><span class="goal">' + distLabel(r) + (r.goal ? ' · objectif ' + fmtChrono(r.goal) : '') + (r.result ? ' · réalisé ' + fmtChrono(r.result) : '') + '</span></div><button class="today-btn" data-action="goto-race">' + (r.result || cur < todayStr() ? 'Voir' : 'Saisir le chrono') + '</button></div></section>';
     });
     html += '<div id="pw-mini">' + powerMini() + '</div>';
-    html += '<section class="card score"><div><div class="score-num" id="score-num">0/5</div><div class="score-lbl">objectifs tenus aujourd\'hui</div></div><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>' +
-      '<div class="rings">' + [['kcal', 'Calories'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Portable'], ['blue', 'Blue']].map(function (r) {
+    var sk = keysFor(cur).concat(['sport']);
+    html += '<section class="card score"><div><div class="score-num" id="score-num">0/' + sk.length + '</div><div class="score-lbl">cases vertes aujourd\'hui</div></div><div class="dots" id="dots">' + sk.map(function () { return '<i></i>'; }).join('') + '</div>' +
+      '<div class="rings">' + sk.map(function (k) { return [k, k === 'sport' ? 'Sport' : KLAB[k]]; }).map(function (r) {
         return '<button class="ring" id="ring-' + r[0] + '" data-action="ring" data-k="' + r[0] + '" aria-label="' + r[1] + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span>' + r[1] + '</span></button>';
       }).join('') + '</div></section>';
     html += metric('kcal', 'Calories', 'Objectif ' + fmtN(GOALS.kcal) + ' kcal',
@@ -1913,15 +1929,15 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
   }
   function bilanText() {
-    var ws = weekStart(cur), we = addDays(ws, 6), st = weekStats(cur), good = 0, filled = 0, pDone = 0, pTot = 0;
+    var ws = weekStart(cur), we = addDays(ws, 6), st = weekStats(cur), good = 0, filled = 0, fmax = 0, pDone = 0, pTot = 0;
     weekDates(cur).forEach(function (ds, i) {
-      var d = days[ds], sg = sportGreen(ds); if ((d && hasLog(d)) || sg) { filled++; good += (d && hasLog(d) ? dayScore(d) : 0) + sg; }
+      var d = days[ds], sg = sportGreen(ds); if ((d && hasLog(d)) || sg) { filled++; fmax += dayMax(ds); good += (d && hasLog(d) ? dayScore(d) : 0) + sg; }
       plannedFor(ds).forEach(function (pl) { var st0 = planItemStatus(ds, pl); if (st0.s === 'off') return; pTot++; if (st0.s === 'good') pDone++; });
     });
     var L = ['Bilan de la semaine du ' + dm(ws) + ' au ' + dm(we), ''];
     L.push('Sport : ' + plural(st.n, 'séance') + (st.min ? ' · ' + fmtDur(st.min) : '') + (st.km ? ' · ' + fmtD(st.km, 1) + ' km de course' : '') + (st.ton ? ' · ' + fmtTon(st.ton) + ' soulevés (' + plural(st.sets, 'série') + ')' : ''));
     if (pTot) L.push('Plan : ' + pDone + '/' + pTot + ' séances prévues faites');
-    if (filled) { var pg0 = weekGreens(addDays(ws, -7)); L.push('Objectifs du jour tenus : ' + good + '/' + filled * 6 + (pg0.f ? ' (semaine précédente : ' + pg0.g + ')' : '')); }
+    if (filled) { var pg0 = weekGreens(addDays(ws, -7)); L.push('Cases vertes : ' + good + '/' + fmax + (pg0.f ? ' (semaine précédente : ' + pg0.g + ')' : '')); }
     var wm = weekMeals(ws); if (wm.pct != null) L.push('Écarts : ' + wm.tot + '/7 sur 35 repas → ' + wm.pct + ' % / ' + (100 - wm.pct) + ' %' + (wm.tot <= 7 ? ' (80/20 tenu)' : ' (au-delà des 20 %)'));
     var lr = loadRange(ws, we); if (lr.load) L.push('Charge d\'entraînement : ' + fmtN(lr.load) + (acwr(we < todayStr() ? we : todayStr()).ratio != null ? ' (ratio ' + fmtD(acwr(we < todayStr() ? we : todayStr()).ratio, 2) + ')' : ''));
     var ki = avgOver('kcal', ws, we), ko = avgOver('kcalOut', ws, we);
@@ -1967,21 +1983,23 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var d = days[ds], log = !!(d && hasLog(d)), sg = sportGreen(ds), g = log ? dayScore(d) : 0;
     var nS = d ? d.sports.filter(function (x) { return sportDef(x.type).fam !== 'off'; }).length : 0, meals = d ? d.meals.length : 0;
     var ec = d ? (d.cheats || []).length + (d.extras || []).length : 0, green = g + sg;
-    var pts = g * 10 + sg * 15 + Math.min(2, nS) * 10 + meals * 2 + (green >= 4 ? 10 : 0);
-    return { pts: pts, green: green, ec: ec, any: log || sg > 0 || nS > 0 || meals > 0 || ec > 0 };
+    var v2 = ds >= GREEN_V2, full = v2 ? green >= 4 : green >= 4;
+    /* Nouvelles cases (moins nombreuses) : chaque case vaut 15 pour garder le même rythme de progression. */
+    var pts = g * (v2 ? 15 : 10) + sg * 15 + Math.min(2, nS) * 10 + meals * 2 + (full ? 10 : 0);
+    return { pts: pts, green: green, v2: v2, ec: ec, any: log || sg > 0 || nS > 0 || meals > 0 || ec > 0 };
   }
   function powerState() {
     var td = todayStr(), tot = 0, prevBad = false, today = { pts: 0, mult: 1 }, relance = false, week = 0, wsNow = weekStart(td), waistBase = null, waistMin = null;
     for (var ds = POWER_START; ds <= td; ds = addDays(ds, 1)) {
-      var r = dayRaw(ds), mult = prevBad && r.green >= 4 ? 2 : 1, p = r.pts * mult;
+      var r = dayRaw(ds), mult = prevBad && r.green >= (r.v2 ? 3 : 4) ? 2 : 1, p = r.pts * mult;
       if (ds === td) { today = { pts: p, mult: mult }; relance = prevBad; }
       tot += p; if (ds >= wsNow) week += p;
-      prevBad = r.any && (r.green < 3 || r.ec >= 2);
+      prevBad = r.any && (r.green < (r.v2 ? 2 : 3) || r.ec >= 2);
       var dd = days[ds]; if (dd && dd.waist) { if (waistBase == null) waistBase = dd.waist; waistMin = waistMin == null ? dd.waist : Math.min(waistMin, dd.waist); }
       if (parse(ds).getDay() === 0 && ds < td) {
         var ws = addDays(ds, -6), wg = weekGreens(ws), wm = weekMeals(ws), wb = 0;
         if (wm.f && wm.tot <= wm.allowed) wb += 50;
-        if (wg.g >= 42) wb += 100; else if (wg.g >= 35) wb += 40;
+        var wmx = weekMax(ws); if (wg.g >= wmx) wb += 100; else if (wg.g >= Math.round(wmx * 5 / 6)) wb += 40;
         tot += wb;
       }
     }
@@ -2001,11 +2019,11 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       '<div class="pw-today">' + (ps.started ? '+' + fmtN(ps.today.pts) + " aujourd'hui<br>+" + fmtN(ps.week) + ' cette semaine' : 'Démarre le<br>lundi 30/11') + (ps.relance ? '<br><b>Relance x2 active</b>' : '') + '</div></div>' +
       '<div class="pw-bar"><i style="width:' + pc + '%"></i></div>' +
       '<p class="pw-note">' + (nx ? 'Encore ' + fmtN(nx[0] - ps.tot) + ' pts avant <b>' + nx[1] + '</b>' : 'Niveau maximal atteint 🔥') + '</p>' +
-      (ps.relance ? '<p class="pw-note">Hier a été compliqué : si tu fais au moins 4 cases vertes aujourd\'hui, tes points comptent double.</p>' : '') +
+      (ps.relance ? '<p class="pw-note">Hier a été compliqué : si tu fais au moins 3 cases vertes aujourd\'hui, tes points comptent double.</p>' : '') +
       '<details class="pw-how"><summary>Comment gagner des points</summary><ul>' +
-      '<li>Case verte (kcal, eau, sommeil, portable posé, Blue) : 10</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée à 4 cases vertes ou plus : +10</li>' +
-      '<li>Semaine sous 7 écarts : +50 · semaine à 35/42 : +40, à 42/42 : +100</li><li>Chaque cm de tour de taille perdu : +25</li>' +
-      '<li><b>Relance</b> : le lendemain d\'un mauvais jour (moins de 3 cases vertes ou 2 écarts), une journée à 4 cases vertes ou plus compte double.</li><li>Les points ne se perdent jamais.</li></ul></details>';
+      '<li>Case verte (calories, sommeil, repas sans écart) : 15</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée parfaite (4/4) : +10</li>' +
+      '<li>Semaine sous 7 écarts : +50 · semaine à 24/28 : +40, à 28/28 : +100</li><li>Chaque cm de tour de taille perdu : +25</li>' +
+      '<li><b>Relance</b> : le lendemain d\'un mauvais jour (moins de 2 cases vertes ou 2 écarts), une journée à 3 cases vertes ou plus compte double.</li><li>Les points ne se perdent jamais.</li></ul></details>';
     h += '<div class="pw-rw"><div class="pw-sub">Mes récompenses</div>';
     rewards.forEach(function (r) {
       var ok = ps.tot >= r.pts;
@@ -2055,11 +2073,12 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     L.push('');
     L.push('📋 Hier (' + fd(y) + ')');
     L.push(mark(ev, 'kcal') + ' Calories mangées : ' + (d.kcal != null ? fmtN(d.kcal) + ' kcal' : '—') + ' (objectif ' + fmtN(GOALS.kcal) + ')' + (d.kcalOut != null ? ' · dépensées ' + fmtN(d.kcalOut) + ' kcal' + (d.kcal != null ? ' · bilan ' + (d.kcal - d.kcalOut > 0 ? '+' : '') + fmtN(d.kcal - d.kcalOut) : '') : ''));
-    L.push(mark(ev, 'water') + ' Eau : ' + (d.water != null ? fmtL(d.water) : '—'));
-    L.push(mark(ev, 'screen') + ' Portable à 21 h : ' + (phoneTxt(d, false) || '—'));
-    L.push(mark(ev, 'blue') + ' Sortie Blue : ' + (d.blue ? 'faite' + (d.blueMin ? ' (' + d.blueMin + ' min)' : '') : 'non'));
+    var nv = y >= GREEN_V2;
+    L.push((nv ? '💧' : mark(ev, 'water')) + ' Eau : ' + (d.water != null ? fmtL(d.water) : '—'));
+    L.push((nv ? '📱' : mark(ev, 'screen')) + ' Portable à 21 h : ' + (phoneTxt(d, false) || '—'));
+    L.push((nv ? '🐕' : mark(ev, 'blue')) + ' Sortie Blue : ' + (d.blue ? 'faite' + (d.blueMin ? ' (' + d.blueMin + ' min)' : '') : 'non'));
     var meals = MEALS.map(function (m, i) { return (d.meals.indexOf(i) >= 0 ? '✓' : (d.cheats || []).indexOf(i) >= 0 ? '✗' : '–') + ' ' + m[0]; });
-    L.push('🍽 Repas : ' + meals.join(' · '));
+    L.push((nv ? mark(ev, 'meals') : '🍽') + ' Repas : ' + meals.join(' · '));
     L.push('🍺 Écarts : ' + ((d.extras || []).length ? d.extras.join(', ') : 'aucun'));
     L.push((d.coffee != null && d.coffee > GOALS.coffee ? '❌' : '☕') + ' Cafés : ' + (d.coffee != null ? d.coffee : '—') + ' (max ' + GOALS.coffee + ')' +
       (d.coffeeCut === true ? ' · ✅ dernier avant 14 h' : d.coffeeCut === false ? ' · ❌ café après 14 h' + (dj.sleepMin != null && dj.sleepMin < GOALS.sleep ? ' (a pu peser sur la nuit)' : '') : ' · heure du dernier café non notée'));
@@ -2076,7 +2095,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       });
     });
     if (!d.plan.length && !d.sports.length) L.push('🏃 Sport : rien');
-    L.push('🟩 Cases vertes : ' + (dayScore(d) + (sc.cls === 'good' ? 1 : 0)) + '/6' + (y >= POWER_START ? ' · ⚡ ' + dayRaw(y).pts + ' pts' : ''));
+    L.push('🟩 Cases vertes : ' + (dayScore(d) + (sc.cls === 'good' ? 1 : 0)) + '/' + dayMax(y) + (y >= POWER_START ? ' · ⚡ ' + dayRaw(y).pts + ' pts' : ''));
     if (d.note) { L.push(''); L.push('📝 Note d\'hier : ' + d.note); }
     if (dj.note) { L.push(''); L.push('📝 Note de ce matin : ' + dj.note); }
     return L.join('\n');
@@ -2101,7 +2120,8 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var best = past.length ? Math.max.apply(null, past) : null, diff = p.f ? c.g - p.g : null;
     var msg = diff == null ? 'Première semaine suivie.' : diff > 0 ? '+' + diff + ' par rapport à la semaine dernière 👊' : diff < 0 ? diff + ' par rapport à la semaine dernière' : 'Autant que la semaine dernière';
     if (best != null && c.g > best) msg += ' · record';
-    return '<section class="card"><div class="m-head"><div><h3>Cases vertes</h3><span class="goal">Objectifs tenus par semaine, sport compris (42 max)</span></div><span class="pill ' + (diff == null ? 'idle' : diff >= 0 ? 'good' : 'bad') + '">' + c.g + '/42</span></div>' +
+    var wmx = weekMax(ws);
+    return '<section class="card"><div class="m-head"><div><h3>Cases vertes</h3><span class="goal">Calories, sommeil, repas sans écart et sport (' + wmx + ' max)</span></div><span class="pill ' + (diff == null ? 'idle' : diff >= 0 ? 'good' : 'bad') + '">' + c.g + '/' + wmx + '</span></div>' +
       '<p class="note" style="margin:0">' + msg + '</p>' + bars(vals, lab, 'var(--good)', function (v) { return String(v); }) + '</section>';
   }
   function mealsWeekCard() {
@@ -2122,12 +2142,12 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function safeH(name, fn) { try { return fn(); } catch (e) { return errCard(name, e); } }
   function weekView() {
     var dates = weekDates(cur), st = weekStats(cur), today = todayStr();
-    var totalGood = 0, daysFilled = 0;
-    dates.forEach(function (ds) { var d = days[ds], sg = sportGreen(ds); if ((d && hasLog(d)) || sg) { daysFilled++; totalGood += (d && hasLog(d) ? dayScore(d) : 0) + sg; } });
+    var totalGood = 0, daysFilled = 0, totalMax = 0;
+    dates.forEach(function (ds) { var d = days[ds], sg = sportGreen(ds); if ((d && hasLog(d)) || sg) { daysFilled++; totalMax += dayMax(ds); totalGood += (d && hasLog(d) ? dayScore(d) : 0) + sg; } });
     var html = !shown('tiles') ? '' : '<section id="fd-tiles" class="card sec' + (foldState.tiles ? ' shut' : '') + '"><div class="m-head fh"><div><h3>Chiffres de la semaine</h3></div><span class="sum">' + plural(st.n, 'séance') + (st.min ? ' · ' + fmtDurC(st.min) : '') + '</span></div><div class="tiles">' +
       '<div class="tile"><b>' + st.n + '</b><span>' + (st.n > 1 ? 'séances' : 'séance') + ' de sport</span></div>' +
       '<div class="tile"><b>' + (st.min ? fmtDurC(st.min) : '0') + '</b><span>temps total</span></div>' +
-      '<div class="tile"><b>' + (daysFilled ? totalGood + '/' + daysFilled * 6 : '–') + '</b><span>objectifs tenus</span></div>' +
+      '<div class="tile"><b>' + (daysFilled ? totalGood + '/' + totalMax : '–') + '</b><span>objectifs tenus</span></div>' +
       '<div class="tile"><b>' + (st.km ? fmtD(st.km, 1) : '0') + '</b><span>km de course</span></div>' +
       '<div class="tile"><b>' + (st.ton ? fmtTon(st.ton) : '0') + '</b><span>tonnage muscu</span></div>' +
       '<div class="tile"><b>' + st.sets + '</b><span>séries muscu</span></div>' +
@@ -2175,7 +2195,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function famLetter(t) { var d0 = sportDef(t), f = d0.fam; return f === 'off' ? d0.l : f === 'muscu' ? 'M' : f === 'run' || f === 'race' ? 'R' : f === 'wod' ? 'C' : f === 'bike' ? 'V' : f === 'mob' ? 'Mo' : '?'; }
   function uniqL(a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o.join(''); }
   function weekGrid(dates) {
-    var today = todayStr(), rows = [['kcal', 'Kcal'], ['water', 'Eau'], ['sleep', 'Sommeil'], ['screen', 'Portable'], ['blue', 'Blue']];
+    var today = todayStr(), rows = keysFor(dates[0]).map(function (k) { return [k, k === 'kcal' ? 'Kcal' : KLAB[k]]; });
     var ev = dates.map(function (ds) { var d = days[ds] || emptyDay(ds); return { d: d, e: evalDay(d), t: sportTotals(d) }; });
     var h = '<div class="lbl"></div>' + dates.map(function (ds) { var dt = parse(ds); return '<button class="h' + (ds === today ? ' today' : '') + '" data-action="goto" data-date="' + ds + '">' + cap(fmtWd.format(dt).replace('.', '')).slice(0, 3) + '<br>' + dt.getDate() + '</button>'; }).join('');
     function txt(k, d) {
@@ -2183,6 +2203,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       if (k === 'water') return d.water == null ? '' : fmtD(d.water, 1);
       if (k === 'sleep') return d.sleepMin == null ? '' : fmtDurC(d.sleepMin);
       if (k === 'screen') return phoneTxt(d, true);
+      if (k === 'meals') { var ne = (d.cheats || []).length + (d.extras || []).length; return ne ? ne + ' ✗' : d.meals.length ? '✓' : ''; }
       return d.blue ? '✓' : '';
     }
     rows.forEach(function (r) {
@@ -3092,23 +3113,24 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function saveFold() { try { localStorage.setItem(LS_FOLD, JSON.stringify(foldState)); } catch (x) {} }
   function refreshDay() {
     if (!$('#score-num')) return;
-    var d = get(cur), ev = evalDay(d), score = 0, dots = document.querySelectorAll('#dots i');
-    KEYS.forEach(function (k, i) {
-      var e = ev[k];
-      if (e.s === 'good') score++;
+    var d = get(cur), ev = evalDay(d), score = 0, dots = document.querySelectorAll('#dots i'), sk = keysFor(cur).concat(['sport']);
+    var sc0 = sportCell(cur, d, todayStr()); ev.sport = { s: sc0.cls === 'good' ? 'good' : sc0.cls === 'bad' ? 'bad' : 'idle', p: sc0.cls === 'good' ? 1 : 0 };
+    ALLK.concat(['sport']).forEach(function (k) {
+      var e = ev[k], i = sk.indexOf(k);
+      if (i >= 0 && e.s === 'good') score++;
+      if (dots[i] && i >= 0) dots[i].className = e.s === 'good' ? 'on' : '';
+      var rg1 = $('#ring-' + k);
+      if (rg1) { rg1.className = 'ring ' + e.s; var fg1 = rg1.querySelector('.fg'); fg1.style.opacity = (e.s === 'good' || e.p > 0) ? 1 : 0; fg1.setAttribute('stroke-dashoffset', (131.95 * (1 - Math.min(1, Math.max(e.s === 'good' ? 1 : 0, e.p || 0)))).toFixed(1)); }
       var st = $('#st-' + k), bar = $('#bar-' + k);
       if (!st || !bar) return;
       st.className = 'pill ' + e.s; st.textContent = e.t;
       bar.className = 'bar ' + e.s;
       bar.firstElementChild.style.width = Math.round(Math.min(1, e.p) * 100) + '%';
-      if (dots[i]) dots[i].className = e.s === 'good' ? 'on' : '';
       var msE = $('#ms-' + k); if (msE) msE.textContent = metricSum(k, d);
-      var rg = $('#ring-' + k);
-      if (rg) { rg.className = 'ring ' + e.s; var fg0 = rg.querySelector('.fg'); fg0.style.opacity = (e.s === 'good' || e.p > 0) ? 1 : 0; fg0.setAttribute('stroke-dashoffset', (131.95 * (1 - Math.min(1, Math.max(e.s === 'good' ? 1 : 0, e.p || 0)))).toFixed(1)); }
       var mc = $('#m-' + k);
       if (mc) { mc.classList.add('fold'); mc.classList.toggle('done', e.s === 'good'); if (!mc.contains(document.activeElement)) { var ov = foldState['obj-' + k]; mc.classList.toggle('shut', ov ? ov === 'shut' : e.s === 'good'); } }
     });
-    $('#score-num').textContent = score + '/5';
+    $('#score-num').textContent = score + '/' + sk.length;
     var pwm = $('#pw-mini'); if (pwm) pwm.innerHTML = powerMini(); powerCheck();
     if ($('#phone-yes')) { $('#phone-yes').setAttribute('aria-pressed', d.phoneDown === true); $('#phone-no').setAttribute('aria-pressed', d.phoneDown === false); }
     $('#blue-yes').setAttribute('aria-pressed', d.blue);
@@ -3246,7 +3268,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     }
     var b = e.target.closest('[data-action]');
     if (!b) return;
-    if (b.dataset.action === 'ring') { var tg = $('#m-' + b.dataset.k); if (tg) { if (tg.classList.contains('shut')) { foldState['obj-' + b.dataset.k] = 'open'; saveFold(); tg.classList.remove('shut'); } tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+    if (b.dataset.action === 'ring') { var tg = b.dataset.k === 'meals' ? $('#fd-nutri') : b.dataset.k === 'sport' ? $('#fd-sport') : $('#m-' + b.dataset.k); if (tg) { if (tg.classList.contains('shut')) { foldState['obj-' + b.dataset.k] = 'open'; saveFold(); tg.classList.remove('shut'); } tg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
     var a = b.dataset.action, d, s, ex;
     if (a === 'prev' || a === 'next' || a === 'tab' || a === 'goto' || a === 'today') { planEdit = null; planMove = null; raceEdit = null; objEdit = null; }
     if (a === 'prev' || a === 'next') {

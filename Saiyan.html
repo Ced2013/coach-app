@@ -668,9 +668,9 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   var GOALS = { kcal: 1950, water: 3, sleep: 450, screen: 300, coffee: 3 };
   var SPORT_START = '2026-11-16';
   var KEYS = ['kcal', 'water', 'sleep', 'screen', 'blue'];
-  /* Depuis le 7/12 : cases vertes recentrées sur la transformation physique (calories, sommeil, repas sans écart + sport).
+  /* Depuis le 7/12 : cases vertes recentrées sur la transformation physique (calories, eau, sommeil, repas sans écart + sport).
      Avant cette date, l'historique garde les anciennes cases (eau, écran, Blue) pour ne pas réécrire le passé ni les points. */
-  var GREEN_V2 = '2026-12-07', KEYS2 = ['kcal', 'sleep', 'meals'], ALLK = ['kcal', 'water', 'sleep', 'screen', 'blue', 'meals'];
+  var GREEN_V2 = '2026-12-07', KEYS2 = ['kcal', 'water', 'sleep', 'meals'], ALLK = ['kcal', 'water', 'sleep', 'screen', 'blue', 'meals'];
   var KLAB = { kcal: 'Calories', water: 'Eau', sleep: 'Sommeil', screen: 'Portable', blue: 'Blue', meals: 'Repas' };
   function keysFor(ds) { return ds >= GREEN_V2 ? KEYS2 : KEYS; }
   function dayMax(ds) { return keysFor(ds).length + 1; }
@@ -1063,7 +1063,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09b', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09c', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1983,18 +1983,18 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var d = days[ds], log = !!(d && hasLog(d)), sg = sportGreen(ds), g = log ? dayScore(d) : 0;
     var nS = d ? d.sports.filter(function (x) { return sportDef(x.type).fam !== 'off'; }).length : 0, meals = d ? d.meals.length : 0;
     var ec = d ? (d.cheats || []).length + (d.extras || []).length : 0, green = g + sg;
-    var v2 = ds >= GREEN_V2, full = v2 ? green >= 4 : green >= 4;
-    /* Nouvelles cases (moins nombreuses) : chaque case vaut 15 pour garder le même rythme de progression. */
-    var pts = g * (v2 ? 15 : 10) + sg * 15 + Math.min(2, nS) * 10 + meals * 2 + (full ? 10 : 0);
+    var v2 = ds >= GREEN_V2, full = v2 ? green >= 5 : green >= 4;
+    /* Nouvelles cases (moins nombreuses) : chaque case vaut 12 pour garder le même rythme de progression. */
+    var pts = g * (v2 ? 12 : 10) + sg * 15 + Math.min(2, nS) * 10 + meals * 2 + (full ? 10 : 0);
     return { pts: pts, green: green, v2: v2, ec: ec, any: log || sg > 0 || nS > 0 || meals > 0 || ec > 0 };
   }
   function powerState() {
     var td = todayStr(), tot = 0, prevBad = false, today = { pts: 0, mult: 1 }, relance = false, week = 0, wsNow = weekStart(td), waistBase = null, waistMin = null;
     for (var ds = POWER_START; ds <= td; ds = addDays(ds, 1)) {
-      var r = dayRaw(ds), mult = prevBad && r.green >= (r.v2 ? 3 : 4) ? 2 : 1, p = r.pts * mult;
+      var r = dayRaw(ds), mult = prevBad && r.green >= 4 ? 2 : 1, p = r.pts * mult;
       if (ds === td) { today = { pts: p, mult: mult }; relance = prevBad; }
       tot += p; if (ds >= wsNow) week += p;
-      prevBad = r.any && (r.green < (r.v2 ? 2 : 3) || r.ec >= 2);
+      prevBad = r.any && (r.green < 3 || r.ec >= 2);
       var dd = days[ds]; if (dd && dd.waist) { if (waistBase == null) waistBase = dd.waist; waistMin = waistMin == null ? dd.waist : Math.min(waistMin, dd.waist); }
       if (parse(ds).getDay() === 0 && ds < td) {
         var ws = addDays(ds, -6), wg = weekGreens(ws), wm = weekMeals(ws), wb = 0;
@@ -2019,11 +2019,11 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       '<div class="pw-today">' + (ps.started ? '+' + fmtN(ps.today.pts) + " aujourd'hui<br>+" + fmtN(ps.week) + ' cette semaine' : 'Démarre le<br>lundi 30/11') + (ps.relance ? '<br><b>Relance x2 active</b>' : '') + '</div></div>' +
       '<div class="pw-bar"><i style="width:' + pc + '%"></i></div>' +
       '<p class="pw-note">' + (nx ? 'Encore ' + fmtN(nx[0] - ps.tot) + ' pts avant <b>' + nx[1] + '</b>' : 'Niveau maximal atteint 🔥') + '</p>' +
-      (ps.relance ? '<p class="pw-note">Hier a été compliqué : si tu fais au moins 3 cases vertes aujourd\'hui, tes points comptent double.</p>' : '') +
+      (ps.relance ? '<p class="pw-note">Hier a été compliqué : si tu fais au moins 4 cases vertes aujourd\'hui, tes points comptent double.</p>' : '') +
       '<details class="pw-how"><summary>Comment gagner des points</summary><ul>' +
-      '<li>Case verte (calories, sommeil, repas sans écart) : 15</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée parfaite (4/4) : +10</li>' +
-      '<li>Semaine sous 7 écarts : +50 · semaine à 24/28 : +40, à 28/28 : +100</li><li>Chaque cm de tour de taille perdu : +25</li>' +
-      '<li><b>Relance</b> : le lendemain d\'un mauvais jour (moins de 2 cases vertes ou 2 écarts), une journée à 3 cases vertes ou plus compte double.</li><li>Les points ne se perdent jamais.</li></ul></details>';
+      '<li>Case verte (calories, eau, sommeil, repas sans écart) : 12</li><li>Case Sport verte : 15 · séance faite : +10 (2 max/jour)</li><li>Repas respecté : 2 · journée parfaite (5/5) : +10</li>' +
+      '<li>Semaine sous 7 écarts : +50 · semaine à 29/35 : +40, à 35/35 : +100</li><li>Chaque cm de tour de taille perdu : +25</li>' +
+      '<li><b>Relance</b> : le lendemain d\'un mauvais jour (moins de 3 cases vertes ou 2 écarts), une journée à 4 cases vertes ou plus compte double.</li><li>Les points ne se perdent jamais.</li></ul></details>';
     h += '<div class="pw-rw"><div class="pw-sub">Mes récompenses</div>';
     rewards.forEach(function (r) {
       var ok = ps.tot >= r.pts;
@@ -2074,7 +2074,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     L.push('📋 Hier (' + fd(y) + ')');
     L.push(mark(ev, 'kcal') + ' Calories mangées : ' + (d.kcal != null ? fmtN(d.kcal) + ' kcal' : '—') + ' (objectif ' + fmtN(GOALS.kcal) + ')' + (d.kcalOut != null ? ' · dépensées ' + fmtN(d.kcalOut) + ' kcal' + (d.kcal != null ? ' · bilan ' + (d.kcal - d.kcalOut > 0 ? '+' : '') + fmtN(d.kcal - d.kcalOut) : '') : ''));
     var nv = y >= GREEN_V2;
-    L.push((nv ? '💧' : mark(ev, 'water')) + ' Eau : ' + (d.water != null ? fmtL(d.water) : '—'));
+    L.push(mark(ev, 'water') + ' Eau : ' + (d.water != null ? fmtL(d.water) : '—'));
     L.push((nv ? '📱' : mark(ev, 'screen')) + ' Portable à 21 h : ' + (phoneTxt(d, false) || '—'));
     L.push((nv ? '🐕' : mark(ev, 'blue')) + ' Sortie Blue : ' + (d.blue ? 'faite' + (d.blueMin ? ' (' + d.blueMin + ' min)' : '') : 'non'));
     var meals = MEALS.map(function (m, i) { return (d.meals.indexOf(i) >= 0 ? '✓' : (d.cheats || []).indexOf(i) >= 0 ? '✗' : '–') + ' ' + m[0]; });
@@ -2121,7 +2121,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var msg = diff == null ? 'Première semaine suivie.' : diff > 0 ? '+' + diff + ' par rapport à la semaine dernière 👊' : diff < 0 ? diff + ' par rapport à la semaine dernière' : 'Autant que la semaine dernière';
     if (best != null && c.g > best) msg += ' · record';
     var wmx = weekMax(ws);
-    return '<section class="card"><div class="m-head"><div><h3>Cases vertes</h3><span class="goal">Calories, sommeil, repas sans écart et sport (' + wmx + ' max)</span></div><span class="pill ' + (diff == null ? 'idle' : diff >= 0 ? 'good' : 'bad') + '">' + c.g + '/' + wmx + '</span></div>' +
+    return '<section class="card"><div class="m-head"><div><h3>Cases vertes</h3><span class="goal">Calories, eau, sommeil, repas sans écart et sport (' + wmx + ' max)</span></div><span class="pill ' + (diff == null ? 'idle' : diff >= 0 ? 'good' : 'bad') + '">' + c.g + '/' + wmx + '</span></div>' +
       '<p class="note" style="margin:0">' + msg + '</p>' + bars(vals, lab, 'var(--good)', function (v) { return String(v); }) + '</section>';
   }
   function mealsWeekCard() {

@@ -617,6 +617,10 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
 .chip.off.recup { --fam: #5BAA7C; }
 .planned.off { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.card.quote { position: relative; padding: 14px 16px 14px 44px; background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%); }
+.card.quote .q-mark { position: absolute; left: 12px; top: 2px; font: 400 48px/1 'Bebas Neue', Georgia, serif; color: var(--accent); opacity: .7; }
+.card.quote p { margin: 0; font-size: 15px; line-height: 1.45; font-style: italic; color: var(--ink); }
+html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
 </style>
 </head>
 <body>
@@ -889,7 +893,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   function cleanGoals(o) { var g = {}; BODY.forEach(function (b) { var v = num(o[b.k]); if (v != null && v > 0) g[b.k] = v; }); return g; }
   var LS_SET = 'ced-routines-settings';
   var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
-    ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
+    ['quote', 'Phrase du jour', 'Jour'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
   var settings = cleanSettings({});
   try { var s0 = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s0 && typeof s0 === 'object') settings = cleanSettings(s0); } catch (e) {}
   function inRange(v, lo, hi, def) { v = num(v); return v != null && v >= lo && v <= hi ? v : def; }
@@ -1063,7 +1067,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09c', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-09d', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1763,6 +1767,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
       html += '<section class="card next-race"><div class="m-head"><div><div class="sub">Jour de course</div><h2 style="font:600 19px/1.2 var(--font-display);margin-top:4px">' + esc(r.name) + '</h2><span class="goal">' + distLabel(r) + (r.goal ? ' · objectif ' + fmtChrono(r.goal) : '') + (r.result ? ' · réalisé ' + fmtChrono(r.result) : '') + '</span></div><button class="today-btn" data-action="goto-race">' + (r.result || cur < todayStr() ? 'Voir' : 'Saisir le chrono') + '</button></div></section>';
     });
     html += '<div id="pw-mini">' + powerMini() + '</div>';
+    if (shown('quote')) html += quoteCard(cur);
     var sk = keysFor(cur).concat(['sport']);
     html += '<section class="card score"><div><div class="score-num" id="score-num">0/' + sk.length + '</div><div class="score-lbl">cases vertes aujourd\'hui</div></div><div class="dots" id="dots">' + sk.map(function () { return '<i></i>'; }).join('') + '</div>' +
       '<div class="rings">' + sk.map(function (k) { return [k, k === 'sport' ? 'Sport' : KLAB[k]]; }).map(function (r) {
@@ -2007,6 +2012,10 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var li = 0; LEVELS.forEach(function (l, i) { if (tot >= l[0]) li = i; });
     return { tot: tot, today: today, relance: relance, week: week, li: li, cm: cm, started: td >= POWER_START };
   }
+  var QUOTES = ["La régularité bat l'intensité. Aujourd'hui, fais juste ta journée.", "Le gras ne part pas en un jour, il part chaque jour.", "Personne ne te demande d'être parfait, juste d'être là.", "Une case verte de plus que hier, c'est déjà gagner.", "Les abdos se construisent à la salle et se révèlent dans l'assiette.", "Ce que tu fais quand personne ne regarde, c'est ça qui se voit cet été.", "La motivation te lance, l'habitude te porte.", "Un mauvais repas ne gâche pas une semaine. Le suivant compte.", "Dors comme un athlète, récupère comme un athlète, deviens-en un.", "Chaque litre d'eau est un petit oui à ton objectif.", "Tu ne regretteras jamais une séance faite.", "Le corps suit là où la tête décide d'aller.", "Fais aujourd'hui ce que le Ced de juillet te remerciera d'avoir fait.", "Petit pas, mais tous les jours : c'est comme ça qu'on monte de niveau.", "La discipline, c'est se souvenir de ce que tu veux vraiment.", "Pas besoin d'aller vite. Il faut juste ne pas s'arrêter.", "Ton futur physique se construit avec des journées banales bien faites.", "Les excuses ne brûlent pas de calories.", "Le repos fait partie de l'entraînement. Respecte-le.", "Un Saiyan devient plus fort après chaque épreuve. Toi aussi.", "La faim passe, le résultat reste.", "Ce n'est pas le poids sur la barre qui compte, c'est la qualité de chaque rep.", "Tu as déjà tenu des marathons. Une sèche, c'est la même patience.", "Gagne la matinée, et la journée suit.", "La constance transforme l'ordinaire en extraordinaire.", "Le meilleur moment pour reprendre le contrôle, c'est le prochain repas.", "On ne compte pas les jours, on fait en sorte que les jours comptent.", "Tes filles te regardent : montre-leur ce que veut dire tenir.", "Plus tu poses le téléphone tôt, plus la nuit travaille pour toi.", "Fier du chemin, pas seulement de l'arrivée.", "Quand c'est dur, c'est que ça change.", "Une semaine propre, puis une autre. C'est tout le secret.", "Ce que tu manges en privé, tu le portes en public.", "Le progrès, ce n'est pas linéaire. Continue quand même.", "Tu n'as pas besoin de plus de volonté, juste d'un meilleur plan. Tu l'as.", "Les champions s'entraînent aussi les jours où ils n'en ont pas envie.", "Rien ne change si rien ne change.", "Un verre d'eau avant chaque repas : facile, efficace, fais-le.", "La balance bouge lentement, le miroir finit toujours par parler.", "Ne casse pas la chaîne.", "Le confort d'aujourd'hui est le regret de demain.", "Ton corps est le seul endroit où tu vivras toute ta vie. Prends-en soin.", "Chaque séance est un dépôt sur ton compte forme.", "Sois plus fort que tes envies, au moins jusqu'au prochain repas.", "La patience est une force, pas une attente.", "Tu ne trouves pas le temps, tu le prends.", "La version de toi que tu veux voir est déjà en train de se construire.", "Une journée ratée n'efface pas dix jours réussis.", "Le niveau suivant se mérite une case verte à la fois.", "Respire, bois, mange propre, dors. Le reste suivra.", "Le plus dur, c'est de commencer. Tu as déjà commencé.", "Tu ne te bats pas contre ton corps, tu travailles avec lui.", "Les grandes transformations sont faites de petites décisions.", "Aujourd'hui compte, même s'il ne se voit pas encore.", "La sueur d'aujourd'hui, c'est le sourire de l'été.", "Ce n'est pas un régime, c'est une nouvelle façon de vivre.", "Tu as choisi ce chemin. Marche-le la tête haute.", "Mieux qu'hier, moins bien que demain.", "Termine la journée comme tu l'as promise ce matin.", "Ultra Instinct commence par une bonne habitude."];
+  /* Une phrase par jour, toujours la même pour une date donnée, et pas deux fois de suite la même. */
+  function quoteFor(ds) { var n = Math.round(parse(ds).getTime() / 864e5); return QUOTES[((n * 37) % QUOTES.length + QUOTES.length) % QUOTES.length]; }
+  function quoteCard(ds) { return '<section class="card quote"><span class="q-mark" aria-hidden="true">“</span><p>' + esc(quoteFor(ds)) + '</p></section>'; }
   function powerMini() {
     var ps = powerState();
     if (!ps.started) return '<button class="pw-mini" data-action="tab" data-view="prog"><b>⚡ Niveau de puissance</b><span>Démarre le lundi 30/11</span></button>';
@@ -2064,6 +2073,7 @@ html[data-style="saiyan"] .card.fold.shut.done .m-head::after { border-color: va
     var mark = function (e, k) { return e[k].s === 'good' ? '✅' : e[k].s === 'bad' ? '❌' : '·'; };
     var fd = function (x) { return parse(x).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
     L.push('☀️ Ce matin (' + fd(ds) + ')');
+    L.push('💬 « ' + quoteFor(ds) + ' »');
     L.push((dj.sleepMin != null ? (dj.sleepMin >= GOALS.sleep ? '✅' : '❌') : '·') + ' Nuit : ' + (dj.sleepMin != null ? fmtDur(dj.sleepMin) : '—') + ' (objectif ' + fmtDur(GOALS.sleep) + ')');
     var rec = []; if (dj.hrRest != null) rec.push('FC repos ' + dj.hrRest); if (dj.hrv != null) rec.push('VFC ' + Math.round(dj.hrv) + ' ms');
     if (rec.length) L.push('❤️ ' + rec.join(' · '));

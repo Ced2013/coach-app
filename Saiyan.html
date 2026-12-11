@@ -1076,7 +1076,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-09f', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-11a', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -2298,7 +2298,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   function fatCard() {
     var ref = todayStr(), g = fatGauge(ref), kg = g.sum / KCAL_KG, left = Math.max(0, g.goal - g.sum), eta = '';
     if (g.sum >= g.goal) eta = 'Objectif atteint 🎉';
-    else if (g.avg != null && g.avg > 50) { var dd = Math.ceil(left / g.avg); eta = 'À ce rythme (' + fmtN(Math.round(g.avg)) + ' kcal/j sur 7 jours) : objectif vers le ' + fmtLong.format(parse(addDays(ref, dd))); }
+    else if (g.avg != null && g.avg > 50) { var dd = Math.ceil(left / g.avg); eta = 'À ce rythme (' + fmtN(Math.round(g.avg)) + ' kcal/j sur 7 jours) : objectif vers ' + (function (d1) { return d1.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); })(parse(addDays(ref, dd))) + (dd > 240 ? ' : il faut accélérer, vise environ ' + fmtN(Math.round(left / Math.max(30, daysBetween(ref, '2027-06-21')) / 10) * 10) + ' kcal/j pour y être au début de l\'été' : ''); }
     else if (g.avg != null) eta = 'Sur 7 jours, le bilan est à l\'équilibre ou en excédent : la jauge ne monte plus.';
     var pill = g.sum >= g.goal ? 'good' : g.sum < 0 ? 'bad' : 'idle';
     return '<section class="card fatg"><div class="m-head"><div><h3>Jauge de sèche</h3><span class="goal">Objectif ' + fmtD(settings.fatKg) + ' kg de gras = ' + fmtN(g.goal) + ' kcal de déficit · depuis le ' + fmtLong.format(parse(settings.fatStart)) + '</span></div><span class="pill ' + pill + '">' + Math.round(g.pct) + ' %</span></div>' +

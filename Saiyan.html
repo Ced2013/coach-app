@@ -1076,7 +1076,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-12a', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-12b', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -2386,7 +2386,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   var LS_WDATE = 'ced-routines-wdate', wGoalDate = ''; try { wGoalDate = localStorage.getItem(LS_WDATE) || '2027-06-30'; } catch (e) { wGoalDate = '2027-06-30'; }
   function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
   function weightTrend() {
-    var sr = bodySeries('weight'); if (sr.length < 5) return null;
+    var f0 = progFrom(), sr = bodySeries('weight').filter(function (p) { return p.x >= f0; }); if (sr.length < 5) return null;
     var T = null, tr = [];
     sr.forEach(function (p) { T = T == null ? p.y : T + 0.15 * (p.y - T); tr.push({ x: p.x, y: T }); });
     /* rythme = pente de la tendance sur les 28 derniers jours (régression linéaire) */

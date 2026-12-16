@@ -669,6 +669,61 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
 .dz-dots { display: flex; gap: 5px; } .dz-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.14); } .dz-dots i.on { background: #EAD9BC; } .dz-dots i.fut { background: transparent; border: 1px dashed rgba(255,255,255,.2); }
 .dz-foot { text-align: center; font-size: 12px; color: #8D8AA3; }
 .dz-open { width: 100%; min-height: 48px; border: 0; border-radius: 16px; margin-bottom: 12px; background: linear-gradient(135deg, #2C3E66, #1A1B2E); color: #EAD9BC; font: 400 19px 'Bebas Neue', var(--font-display, sans-serif); letter-spacing: .08em; box-shadow: 0 10px 24px -14px rgba(26,27,46,.7); }
+
+/* ===== Nuit : bleu nuit et verre dépoli, crème et or (style du tableau de bord) ===== */
+html[data-style="saiyan"][data-tone="nuit"] { --bg: #131630; --surface: #1D2242; --surface-2: #262C52; --ink: #F1E9DA; --muted: #A8A3BA; --line: #343B63;
+  --accent: #E0A04A; --accent-text: #F0B866; --accent-bg: #3A2E2A; --accent-ink: #1A1B2E; --good: #7DD3A2; --good-bg: #1D3B38; --bad: #FF8080; --bad-bg: #4A2236;
+  --k-kcal: #E0A04A; --k-water: #5BB8FF; --k-sleep: #A897FF; --k-screen: #EAD9BC; --k-blue: #7DD3A2; --k-reco: #FF8FA3; --k-nutri: #FF9A55; --k-body: #4FD1C0; --k-sport: #4FD1C0;
+  --c-muscu: #A897FF; --c-run: #4FD1C0; --c-bike: #5BB8FF; --c-race: #FF7070; --c-wod: #E0A04A; --c-mob: #F28AC0;
+  --font-display: 'Bebas Neue', 'Oswald', system-ui, sans-serif; --font-body: 'DM Sans', system-ui, -apple-system, sans-serif; color-scheme: dark; }
+html[data-style="saiyan"][data-tone="nuit"] body { background: radial-gradient(120% 60% at 15% -10%, #31477A 0%, transparent 60%), radial-gradient(90% 50% at 110% 40%, rgba(91,184,255,.10), transparent 70%), linear-gradient(180deg, #171B38 0%, #101225 100%); background-attachment: fixed; }
+html[data-style="saiyan"][data-tone="nuit"] .card, html[data-style="saiyan"][data-tone="nuit"] .card.fold:not(.shut), html[data-style="saiyan"][data-tone="nuit"] .card.card.card { background: linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.035) 100%); border: 1px solid rgba(255,255,255,.10); border-radius: 20px; box-shadow: 0 14px 34px -20px rgba(0,0,0,.85); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-style="saiyan"][data-tone="nuit"] .card.fold:not(.shut) { border-left: 4px solid var(--ic); }
+html[data-style="saiyan"][data-tone="nuit"] .card.fold.shut { border-left: 4px solid var(--ic); }
+html[data-style="saiyan"][data-tone="nuit"] .card.fold.shut.done { background: linear-gradient(90deg, rgba(125,211,162,.22), rgba(125,211,162,.08)); border-color: rgba(125,211,162,.35); border-left: 4px solid var(--good); }
+html[data-style="saiyan"][data-tone="nuit"] .m-head h2, html[data-style="saiyan"][data-tone="nuit"] .m-head h3 { font: 700 16.5px/1.2 var(--font-body); color: var(--ink); }
+html[data-style="saiyan"][data-tone="nuit"] .sub, html[data-style="saiyan"][data-tone="nuit"] .card > .m-head ~ .m-head h3 { font: 400 15px/1.2 var(--font-display); letter-spacing: .14em; color: #E0A04A; text-transform: uppercase; }
+html[data-style="saiyan"][data-tone="nuit"] .goal, html[data-style="saiyan"][data-tone="nuit"] .note { color: #B4AEC4; }
+html[data-style="saiyan"][data-tone="nuit"] .pill { background: rgba(255,255,255,.08); color: #D9CDB6; }
+html[data-style="saiyan"][data-tone="nuit"] .pill.good { background: rgba(125,211,162,.16); color: var(--good); }
+html[data-style="saiyan"][data-tone="nuit"] .pill.bad { background: rgba(255,128,128,.16); color: var(--bad); }
+html[data-style="saiyan"][data-tone="nuit"] header { position: relative; }
+html[data-style="saiyan"][data-tone="nuit"] #nav-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #F1E9DA; font: 400 32px/1.05 var(--font-display); letter-spacing: .06em; }
+html[data-style="saiyan"][data-tone="nuit"] .eyebrow { color: #E0A04A; letter-spacing: .16em; }
+html[data-style="saiyan"][data-tone="nuit"] header .icon-btn { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); color: #EAD9BC; }
+html[data-style="saiyan"][data-tone="nuit"] .today-btn { background: rgba(224,160,74,.14); color: #F0B866; border-color: rgba(224,160,74,.35); font: 400 16px var(--font-display); letter-spacing: .08em; }
+html[data-style="saiyan"][data-tone="nuit"] .score { background: linear-gradient(150deg, rgba(49,71,122,.75) 0%, rgba(26,27,46,.9) 70%); border: 1px solid rgba(224,160,74,.30); box-shadow: 0 16px 36px -18px rgba(0,0,0,.9); }
+html[data-style="saiyan"][data-tone="nuit"] .score-num { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #E0A04A; font: 400 48px/1 var(--font-display); letter-spacing: .03em; }
+html[data-style="saiyan"][data-tone="nuit"] .score-lbl, html[data-style="saiyan"][data-tone="nuit"] .ring span { color: #CFC6D8; }
+html[data-style="saiyan"][data-tone="nuit"] .ring .bg { stroke: rgba(255,255,255,.12); }
+html[data-style="saiyan"][data-tone="nuit"] .ring .fg { filter: none; }
+html[data-style="saiyan"][data-tone="nuit"] .ring.good span { color: #fff; }
+html[data-style="saiyan"][data-tone="nuit"] .seg-tabs { background: rgba(16,17,30,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid rgba(255,255,255,.08); }
+html[data-style="saiyan"][data-tone="nuit"] .seg-tabs button { color: #8D8AA8; font: 400 13px var(--font-display); letter-spacing: .05em; text-transform: uppercase; padding: 0 2px; min-width: 0; }
+html[data-style="saiyan"][data-tone="nuit"] .seg-tabs button[aria-selected="true"] { color: #E0A04A; box-shadow: inset 0 3px 0 #E0A04A; }
+html[data-style="saiyan"][data-tone="nuit"] .seg-tabs button[aria-selected="true"] .tab-ic { filter: none; }
+html[data-style="saiyan"][data-tone="nuit"] .planned button, html[data-style="saiyan"][data-tone="nuit"] .seg button[aria-pressed="true"] { background: #EAD9BC; color: #1A1B2E; }
+html[data-style="saiyan"][data-tone="nuit"] .seg { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.10); }
+html[data-style="saiyan"][data-tone="nuit"] .planned { background: rgba(255,255,255,.05); }
+html[data-style="saiyan"][data-tone="nuit"] .card.fold .quick button, html[data-style="saiyan"][data-tone="nuit"] .card.card.card .quick button { background: rgba(255,255,255,.08); color: var(--ink); border-color: transparent; }
+html[data-style="saiyan"][data-tone="nuit"] .meal, html[data-style="saiyan"][data-tone="nuit"] .tile, html[data-style="saiyan"][data-tone="nuit"] .card.card.card .tile, html[data-style="saiyan"][data-tone="nuit"] .card.card.card .meal { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.08); }
+html[data-style="saiyan"][data-tone="nuit"] .tile b { font-family: var(--font-display); letter-spacing: .03em; }
+html[data-style="saiyan"][data-tone="nuit"] input, html[data-style="saiyan"][data-tone="nuit"] select, html[data-style="saiyan"][data-tone="nuit"] textarea { color: var(--ink); }
+html[data-style="saiyan"][data-tone="nuit"] .field { border-bottom-color: rgba(255,255,255,.16); }
+html[data-style="saiyan"][data-tone="nuit"] .warn { background: rgba(224,160,74,.12); border-left: 4px solid #E0A04A; }
+html[data-style="saiyan"][data-tone="nuit"] .wgrid .c, html[data-style="saiyan"][data-tone="nuit"] .card.card.card .wgrid .c:not(.good):not(.bad):not(.sp) { background: rgba(255,255,255,.07); color: #A8A3BA; }
+html[data-style="saiyan"][data-tone="nuit"] .wgrid .c.good { background: #EAD9BC; color: #1A1B2E; }
+html[data-style="saiyan"][data-tone="nuit"] .wgrid .c.bad { background: rgba(255,112,112,.55); color: #fff; }
+html[data-style="saiyan"][data-tone="nuit"] .wgrid .c.sp { background: rgba(224,160,74,.35); color: #F7E3C2; }
+html[data-style="saiyan"][data-tone="nuit"] .next-race { background: linear-gradient(150deg, rgba(49,71,122,.75), rgba(26,27,46,.9)); color: #EAD9BC; border: 1px solid rgba(224,160,74,.3); }
+html[data-style="saiyan"][data-tone="nuit"] .next-race .big, html[data-style="saiyan"][data-tone="nuit"] .countdown b { font-family: var(--font-display); color: #E0A04A; letter-spacing: .04em; }
+html[data-style="saiyan"][data-tone="nuit"] .card.quote { background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); }
+html[data-style="saiyan"][data-tone="nuit"] .card.quote p { font: italic 500 17px/1.4 Georgia, serif; color: #F4ECDD; }
+html[data-style="saiyan"][data-tone="nuit"] .card.quote .q-mark { color: #E0A04A; }
+html[data-style="saiyan"][data-tone="nuit"] .card.fatg .fg-bar { background: rgba(255,255,255,.10); }
+html[data-style="saiyan"][data-tone="nuit"] .card.fatg .fg-bar i { background: linear-gradient(90deg, #E0A04A, #7DD3A2); }
+html[data-style="saiyan"][data-tone="nuit"] .dz-open { background: linear-gradient(135deg, rgba(224,160,74,.22), rgba(255,255,255,.05)); border: 1px solid rgba(224,160,74,.4); }
+html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradient(135deg, rgba(49,71,122,.8), rgba(26,27,46,.95)); border: 1px solid rgba(224,160,74,.25); }
 </style>
 </head>
 <body>
@@ -959,7 +1014,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       fatStart: /^\d{4}-\d{2}-\d{2}$/.test(o.fatStart || '') ? o.fatStart : '2026-11-30',
       health: o.health === true,
       hide: (function () { var h = {}; if (o.hide && typeof o.hide === 'object') SECTIONS.forEach(function (x) { if (o.hide[x[0]] === true) h[x[0]] = true; }); return h; })(),
-      style: ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif'].indexOf(o.style) >= 0 ? o.style : 'classic',
+      style: ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit'].indexOf(o.style) >= 0 ? o.style : 'classic',
       objectives: Array.isArray(o.objectives) ? o.objectives.filter(function (x) { return x && x.name && /^\d{4}-\d{2}-\d{2}$/.test(x.start); }).map(function (x) { return { id: String(x.id || uid('ob')), name: String(x.name).slice(0, 60), start: x.start, end: /^\d{4}-\d{2}-\d{2}$/.test(x.end || '') ? x.end : '', main: x.main === true, notes: String(x.notes || '').slice(0, 200) }; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }) : [],
       shoes: Array.isArray(o.shoes) ? o.shoes.filter(function (x) { return x && x.name; }).map(function (x) { return { id: String(x.id || uid('sh')), name: String(x.name).slice(0, 40), start: num(x.start) || 0, limit: num(x.limit) || 700, retired: !!x.retired }; }) : []
     };
@@ -974,8 +1029,10 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
     return out;
   }
   function shown(k) { return !(settings.hide && settings.hide[k]); }
-  function applyStyle() { document.documentElement.setAttribute('data-style', settings.style === 'classic' ? 'classic' : 'saiyan'); var tone = settings.style === 'cremevif' ? 'marine' : settings.style; if (['ardoise', 'vif', 'marine'].indexOf(tone) >= 0) document.documentElement.setAttribute('data-tone', tone); else document.documentElement.removeAttribute('data-tone'); if (settings.style === 'cremevif') document.documentElement.setAttribute('data-pal', 'vif'); else document.documentElement.removeAttribute('data-pal'); var m = document.querySelectorAll('meta[name="theme-color"]'); for (var i = 0; i < m.length; i++) { if (settings.style !== 'classic') { m[i].dataset.c = m[i].dataset.c || m[i].content; m[i].content = settings.style === 'ardoise' ? '#33404D' : settings.style === 'marine' || settings.style === 'cremevif' ? '#1A1B2E' : '#0E151B'; } else if (m[i].dataset.c) m[i].content = m[i].dataset.c; } }
+  function applyStyle() { document.documentElement.setAttribute('data-style', settings.style === 'classic' ? 'classic' : 'saiyan'); var tone = settings.style === 'cremevif' ? 'marine' : settings.style; if (['ardoise', 'vif', 'marine', 'nuit'].indexOf(tone) >= 0) document.documentElement.setAttribute('data-tone', tone); else document.documentElement.removeAttribute('data-tone'); if (settings.style === 'cremevif') document.documentElement.setAttribute('data-pal', 'vif'); else document.documentElement.removeAttribute('data-pal'); var m = document.querySelectorAll('meta[name="theme-color"]'); for (var i = 0; i < m.length; i++) { if (settings.style !== 'classic') { m[i].dataset.c = m[i].dataset.c || m[i].content; m[i].content = settings.style === 'ardoise' ? '#33404D' : settings.style === 'marine' || settings.style === 'cremevif' ? '#1A1B2E' : settings.style === 'nuit' ? '#151935' : '#0E151B'; } else if (m[i].dataset.c) m[i].content = m[i].dataset.c; } }
   function applyGoals() { applyStyle(); ['kcal', 'water', 'sleep', 'screen', 'coffee'].forEach(function (k) { GOALS[k] = settings[k]; }); }
+  /* 16/12 : passage unique au style Nuit (celui du tableau de bord). Ensuite, le choix dans Réglages est respecté. */
+  try { if (!localStorage.getItem('ced-routines-nuit1')) { localStorage.setItem('ced-routines-nuit1', '1'); if (settings.style !== 'nuit') { settings.style = 'nuit'; saveGoals(); } } } catch (e) {}
   applyGoals();
   function saveGoals() {
     applyGoals();
@@ -1117,7 +1174,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-16a', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-16b', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -3501,7 +3558,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
       touch(cur); render(); refreshDay();
     }
     else if (a === 'toggle-sec') { settings.hide = settings.hide || {}; if (settings.hide[b.dataset.k]) delete settings.hide[b.dataset.k]; else settings.hide[b.dataset.k] = true; saveGoals(); renderSettings(); render(); }
-    else if (a === 'set-style') { settings.style = ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'classic'; saveGoals(); renderSettings(); render(); }
+    else if (a === 'set-style') { settings.style = ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'classic'; saveGoals(); renderSettings(); render(); }
     else if (a === 'rest-dur') { settings.rest = +b.dataset.v; saveGoals(); renderSettings(); }
     else if (a === 'meal') {
       d = get(cur); d.cheats = d.cheats || []; var mi = +b.dataset.i, k = d.meals.indexOf(mi), kc = d.cheats.indexOf(mi);
@@ -3819,7 +3876,7 @@ html[data-style="saiyan"] .card.quote .q-mark { color: #C8862A; }
     el.classList.add('sec'); el.dataset.fk = 'settings'; el.classList.toggle('shut', !!foldState.settingsShut);
     el.innerHTML = '<div class="m-head fh"><div><h2>Réglages</h2><span class="goal">Style, objectifs, sections, chaussures…</span></div></div>' +
       '<div class="m-head"><div><h3>Style</h3><span class="goal">Change seulement l\'apparence, tes données ne bougent pas</span></div></div>' +
-      '<div class="seg style-seg" role="group" aria-label="Style"><button data-action="set-style" data-v="classic" aria-pressed="' + (settings.style === 'classic') + '">Classique</button><button data-action="set-style" data-v="saiyan" aria-pressed="' + (settings.style === 'saiyan') + '">Sombre</button><button data-action="set-style" data-v="ardoise" aria-pressed="' + (settings.style === 'ardoise') + '">Ardoise</button><button data-action="set-style" data-v="vif" aria-pressed="' + (settings.style === 'vif') + '">Couleurs</button><button data-action="set-style" data-v="marine" aria-pressed="' + (settings.style === 'marine') + '">Crème</button><button data-action="set-style" data-v="cremevif" aria-pressed="' + (settings.style === 'cremevif') + '">Crème couleurs</button></div>' +
+      '<div class="seg style-seg" role="group" aria-label="Style"><button data-action="set-style" data-v="classic" aria-pressed="' + (settings.style === 'classic') + '">Classique</button><button data-action="set-style" data-v="saiyan" aria-pressed="' + (settings.style === 'saiyan') + '">Sombre</button><button data-action="set-style" data-v="ardoise" aria-pressed="' + (settings.style === 'ardoise') + '">Ardoise</button><button data-action="set-style" data-v="vif" aria-pressed="' + (settings.style === 'vif') + '">Couleurs</button><button data-action="set-style" data-v="marine" aria-pressed="' + (settings.style === 'marine') + '">Crème</button><button data-action="set-style" data-v="cremevif" aria-pressed="' + (settings.style === 'cremevif') + '">Crème couleurs</button><button data-action="set-style" data-v="nuit" aria-pressed="' + (settings.style === 'nuit') + '">Nuit</button></div>' +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +
       '<div class="m-head"><div><h3>Objectifs du jour</h3><span class="goal">Ils servent au score sur 5 et aux pastilles</span></div></div>' +
       gRow('kcal', 'Calories max', 'kcal', settings.kcal, 10) +

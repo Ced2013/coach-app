@@ -724,6 +724,47 @@ html[data-style="saiyan"][data-tone="nuit"] .card.fatg .fg-bar { background: rgb
 html[data-style="saiyan"][data-tone="nuit"] .card.fatg .fg-bar i { background: linear-gradient(90deg, #E0A04A, #7DD3A2); }
 html[data-style="saiyan"][data-tone="nuit"] .dz-open { background: linear-gradient(135deg, rgba(224,160,74,.22), rgba(255,255,255,.05)); border: 1px solid rgba(224,160,74,.4); }
 html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradient(135deg, rgba(49,71,122,.8), rgba(26,27,46,.95)); border: 1px solid rgba(224,160,74,.25); }
+.fl-macs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 8px; }
+.fl-mac div { display: flex; flex-direction: column; } .fl-mac span { font-size: 12px; color: var(--muted); } .fl-mac b { font: 400 22px/1.1 var(--font-display); letter-spacing: .02em; } .fl-mac b small { font: 500 12px var(--font-body); color: var(--muted); }
+.fl-mac i { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 4px; overflow: hidden; } .fl-mac u { display: block; height: 100%; border-radius: 3px; }
+.fl-slot { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+.fl-sh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 2px; }
+.fl-it { display: grid; grid-template-columns: 1fr auto 32px; gap: 8px; align-items: center; padding: 5px 0; }
+.fl-it span { font-weight: 600; font-size: 14.5px; } .fl-it span small { font-weight: 500; color: var(--muted); font-size: 12px; } .fl-it em { display: block; font-style: normal; font-size: 12px; color: var(--muted); }
+.fl-it b { font: 400 19px var(--font-display); letter-spacing: .02em; }
+.fl-add { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+.fl-add textarea { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); color: var(--ink); resize: vertical; }
+.fl-seg { display: flex; width: 100%; } .fl-seg button { flex: 1; padding: 8px 2px; font-size: 13px; }
+.fl-add textarea { font: 15px/1.4 var(--font-body); }
+.fl-use { margin: 10px 0 0; font-size: 16px; }
+html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
+
+/* ===== Mise en page Mac / grand écran : barre latérale + cartes en colonnes. Sur iPhone rien ne change (ne s'active qu'au-delà de 1000 px de large). ===== */
+@media (min-width: 1000px) {
+  html body, html[data-style="saiyan"] body { padding-left: 252px; padding-right: 32px; padding-bottom: 40px; }
+  .wrap { max-width: 1280px; }
+  html .seg-tabs, html[data-style="saiyan"] .seg-tabs { position: fixed; left: 0; top: 0; bottom: 0; right: auto; width: 220px; z-index: 25; flex: none; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px;
+    padding: 92px 14px 20px; border-radius: 0; border-top: 0; border-right: 1px solid var(--line); background: var(--surface); }
+  html[data-style="saiyan"][data-tone="nuit"] .seg-tabs { background: rgba(16,17,30,.82); border-right: 1px solid rgba(255,255,255,.08); }
+  html .seg-tabs::before { content: 'SAIYAN'; position: absolute; top: 28px; left: 24px; font: 400 32px/1 var(--font-display); letter-spacing: .12em; color: var(--accent); }
+  html .seg-tabs button, html[data-style="saiyan"] .seg-tabs button { flex: none; flex-direction: row !important; justify-content: flex-start !important; gap: 12px !important; min-height: 46px; padding: 0 14px !important; border-radius: 12px; font: 400 19px var(--font-display) !important; letter-spacing: .08em; text-transform: uppercase; box-shadow: none !important; }
+  html .seg-tabs button[aria-selected="true"], html[data-style="saiyan"] .seg-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent) !important; color: var(--accent) !important; }
+  html .tab-ic { display: block !important; width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  html .tabs { justify-content: flex-end; margin-top: 0 !important; }
+  .nav { max-width: 720px; width: 100%; margin: 0 auto; }
+  .nav-label h1, html[data-style="saiyan"] #nav-title { font-size: 40px !important; }
+  #content { display: block !important; column-count: 2; column-gap: 18px; }
+  #content > * { break-inside: avoid; -webkit-column-break-inside: avoid; margin-bottom: 18px; display: block; }
+  #content > #pw-mini, #content > .card.score, #content > .card.quote, #content > .dz-open, #content > .seg, #content > .note:first-child, #content > .warn { column-span: all; -webkit-column-span: all; }
+  #content > .pw-card, #content > .card.fatg { column-span: all; -webkit-column-span: all; }
+  #health-slot, #settings, #backup { max-width: 860px; width: 100%; margin-left: auto; margin-right: auto; }
+  html[data-style="saiyan"] .rest, .rest { left: 220px; bottom: 0; }
+  .dz { max-width: 1180px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; padding-left: 32px; padding-right: 32px; }
+  .dz > .dz-top, .dz > .dz-vision, .dz > .dz-foot { grid-column: 1 / -1; }
+  .dz-tiles { grid-template-columns: repeat(6, 1fr); }
+  .dz > .dz-card:nth-of-type(2) { grid-column: 1 / -1; }
+}
+@media (min-width: 1500px) { #content { column-count: 3; } }
 </style>
 </head>
 <body>
@@ -944,7 +985,8 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
   function normalize(o, date) {
     var e = emptyDay(date);
     e.kcal = num(o.kcal); e.water = num(o.water); e.sleepMin = num(o.sleepMin); if (e.sleepMin != null && e.sleepMin > 1200) e.sleepMin = null; e.screenMin = num(o.screenMin); e.phoneDown = o.phoneDown === true ? true : o.phoneDown === false ? false : null;
-    e.blue = !!o.blue; e.blueMin = num(o.blueMin); if (num(o._u)) e._u = num(o._u);
+    e.blue = !!o.blue; e.blueMin = num(o.blueMin);
+    e.foods = Array.isArray(o.foods) ? o.foods.filter(function (x) { return x && typeof x === 'object' && num(x.kcal) != null; }).slice(0, 80).map(function (x) { return { id: String(x.id || uid('f')), slot: Math.max(0, Math.min(4, Math.round(num(x.slot) || 0))), name: String(x.name || 'Aliment').slice(0, 60), txt: String(x.txt || '').slice(0, 120), g: num(x.g), kcal: num(x.kcal), p: num(x.p), c: num(x.c), f: num(x.f) }; }) : []; if (num(o._u)) e._u = num(o._u);
     e.weight = num(o.weight); e.fat = num(o.fat); e.muscle = num(o.muscle); e.musclePct = num(o.musclePct); e.waist = num(o.waist); e.kcalOut = num(o.kcalOut);
     e.hrRest = date >= WATCH_START ? okHr(num(o.hrRest)) : null; e.hrv = date >= WATCH_START ? okHrv(num(o.hrv)) : null; e.coffee = num(o.coffee); e.coffeeCut = o.coffeeCut === true ? true : o.coffeeCut === false ? false : null; e.note = o.note ? String(o.note).slice(0, 3000) : '';
     if (Array.isArray(o.plan)) e.plan = o.plan.filter(function (x) { return x && x.type; }).map(normPlanItem);
@@ -961,7 +1003,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
     return e;
   }
   function hasData(d) { return hasLog(d) || d.plan.length > 0; }
-  function hasLog(d) { return !!d.note || d.coffeeCut != null || d.kcalOut != null || d.kcal != null || d.water != null || d.sleepMin != null || d.screenMin != null || d.phoneDown != null || d.blue || d.blueMin != null || hasBody(d) || d.hrRest != null || d.hrv != null || d.coffee != null || d.meals.length > 0 || (d.cheats || []).length > 0 || (d.extras || []).length > 0 || d.sports.length > 0; }
+  function hasLog(d) { return !!(d.foods && d.foods.length) || !!d.note || d.coffeeCut != null || d.kcalOut != null || d.kcal != null || d.water != null || d.sleepMin != null || d.screenMin != null || d.phoneDown != null || d.blue || d.blueMin != null || hasBody(d) || d.hrRest != null || d.hrv != null || d.coffee != null || d.meals.length > 0 || (d.cheats || []).length > 0 || (d.extras || []).length > 0 || d.sports.length > 0; }
   function hasBody(d) { return d.weight != null || d.fat != null || d.muscle != null || d.musclePct != null || d.waist != null; }
   function get(date) { return days[date] || (days[date] = emptyDay(date)); }
   /* Journées sans séance qu'on peut prévoir : elles ne comptent ni comme séance ni comme raté. */
@@ -995,7 +1037,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
   try { var gg = JSON.parse(localStorage.getItem(LS_GOALS) || 'null'); if (gg && typeof gg === 'object') bodyGoals = cleanGoals(gg); } catch (e) {}
   function cleanGoals(o) { var g = {}; BODY.forEach(function (b) { var v = num(o[b.k]); if (v != null && v > 0) g[b.k] = v; }); return g; }
   var LS_SET = 'ced-routines-settings';
-  var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
+  var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['flog', 'Journal des repas (macros)', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
     ['quote', 'Phrase du jour', 'Jour'], ['fatg', 'Jauge de sèche', 'Progrès'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
   var settings = cleanSettings({});
   try { var s0 = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s0 && typeof s0 === 'object') settings = cleanSettings(s0); } catch (e) {}
@@ -1010,6 +1052,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
       sleep: Math.round(inRange(o.sleep, 240, 720, 450)),
       screen: Math.round(inRange(o.screen, 15, 900, 300)),
       coffee: Math.round(inRange(o.coffee, 0, 10, 3)),
+      prot: Math.round(inRange(o.prot, 40, 300, 150)),
       fatKg: Math.round(inRange(o.fatKg, 1, 40, 8) * 2) / 2,
       fatStart: /^\d{4}-\d{2}-\d{2}$/.test(o.fatStart || '') ? o.fatStart : '2026-11-30',
       health: o.health === true,
@@ -1174,7 +1217,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-16b', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-21a', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -1454,6 +1497,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
   /* ---------- vue Jour ---------- */
   function val(v) { return v == null ? '' : v; }
   var ICO = {kcal: '<path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 11.5c0-1.6.8-2.6 1.6-3.4C10 10 11 10.5 12 10c-.6-2.4-.4-4.7 0-7z"/><path d="M8.5 15.5A3.5 3.5 0 0 0 15.5 15.5"/>', water: '<path d="M12 3.5s6 6.6 6 10.5a6 6 0 0 1-12 0c0-3.9 6-10.5 6-10.5z"/>', sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', screen: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', blue: '<circle cx="7" cy="8" r="1.6"/><circle cx="12" cy="5.8" r="1.6"/><circle cx="17" cy="8" r="1.6"/><path d="M12 11.5c-3 0-5 3.5-5 5.5 0 1.6 1.4 2.5 2.8 2 1-.3 1.4-.6 2.2-.6s1.2.3 2.2.6c1.4.5 2.8-.4 2.8-2 0-2-2-5.5-5-5.5z"/>', reco: '<path d="M3 12h4l2-5 4 10 2-5h6"/>', nutri: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2.4-3 5.5S14 13 16 13v8"/>', body: '<rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 12.5z"/>', sport: '<path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/>'};
+  ICO.flog = ICO.nutri;
   function ico(k) { return ICO[k] ? '<span class="mic mic-' + k + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICO[k] + '</svg></span>' : ''; }
   /* Résumé affiché quand la carte est repliée : valeur du jour / objectif. */
   function metricSum(k, d) {
@@ -1807,6 +1851,99 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
     if (a) { a.className = 'pill ' + r.hr.s; a.textContent = r.hr.t; }
     if (b) { b.className = 'pill ' + r.hrv.s; b.textContent = r.hrv.t; }
   }
+  /* ===== Journal des repas : texte libre → kcal et macros (base locale, valeurs moyennes pour 100 g) ===== */
+  /* [noms séparés par |, kcal, protéines, glucides, lipides, poids d'une unité en g] */
+  var FOODS = [
+    ['oeuf coque pain|oeuf coque + pain|oeuf a la coque|oeuf coque', 150, 9, 15.5, 5.4, 100], ['egg muffin', 325, 19, 20, 18, 100],
+    ['oeuf|oeufs au plat|oeuf dur|omelette', 140, 12.5, 0.7, 9.8, 60], ['blanc d oeuf|blancs d oeuf', 48, 10.5, 0.7, 0.2, 33],
+    ['pain complet|pain aux cereales', 240, 9, 44, 2.5, 30], ['pain de mie', 270, 8, 49, 4, 25], ['pain muffin|english muffin', 230, 8.5, 44, 2, 60],
+    ['pain|pain de campagne|baguette|tartine', 260, 8.5, 51, 1.5, 30], ['biscotte', 410, 11, 74, 6, 9], ['tortilla|wrap', 300, 8, 50, 7, 60],
+    ['wrap poulet', 220, 17, 28, 5, 100],
+    ['flocon d avoine|avoine|porridge', 370, 13, 58, 7, 40], ['muesli|granola', 400, 10, 62, 12, 50], ['cereale', 380, 8, 80, 2, 40],
+    ['riz cru', 355, 7.5, 78, 0.6, 60], ['riz', 130, 2.7, 28, 0.3, 150], ['pate crue|pates crue', 357, 12.5, 71, 1.5, 70], ['pate|spaghetti|tagliatelle|penne|coquillette', 150, 5.5, 30, 0.9, 180],
+    ['quinoa cru', 368, 14, 64, 6, 60], ['quinoa', 120, 4.4, 21, 1.9, 150], ['boulgour cru', 342, 12, 69, 1.3, 60], ['boulgour', 110, 3.5, 22, 0.5, 150],
+    ['semoule|couscous', 115, 4, 23, 0.5, 150], ['lentille quinoa', 249, 11, 28, 10, 100], ['lentille', 115, 9, 16, 0.4, 150], ['pois chiche|houmous', 140, 8, 19, 2.5, 150],
+    ['haricot rouge|haricot blanc|flageolet', 110, 8, 15, 0.5, 150], ['patate douce', 86, 1.6, 20, 0.1, 200], ['frite', 290, 3.5, 36, 15, 150],
+    ['pomme de terre|patate|puree', 80, 2, 17, 0.1, 150],
+    ['poulet|blanc de poulet|escalope', 110, 23, 0, 1.8, 150], ['dinde', 105, 23, 0, 1.2, 150], ['steak hache|hache', 200, 19, 0, 14, 100],
+    ['steak|boeuf|bavette|entrecote', 150, 26, 0, 5, 150], ['porc|filet mignon|cote de porc', 160, 25, 0, 6.5, 150], ['jambon cru', 240, 26, 0, 15, 20],
+    ['jambon|blanc de dinde', 115, 20, 1, 3.5, 40], ['saucisse', 280, 14, 1, 25, 80], ['saumon', 200, 20, 0, 13, 125], ['thon', 115, 26, 0, 1, 140],
+    ['cabillaud|colin|merlu|poisson blanc|poisson', 80, 18, 0, 0.7, 150], ['crevette', 95, 21, 0, 1, 100], ['tofu', 120, 12, 2, 7, 100],
+    ['skyr', 60, 10, 4, 0.2, 100], ['fromage blanc 0|fromage blanc maigre', 45, 7.5, 4, 0.1, 100], ['fromage blanc', 72, 7, 4, 3, 100],
+    ['yaourt grec|yaourt a la grecque', 120, 5, 4, 10, 150], ['yaourt|yogourt', 60, 4, 5, 3, 125], ['lait', 46, 3.3, 4.8, 1.6, 250],
+    ['mozzarella', 250, 18, 1, 19, 125], ['camembert|brie', 300, 20, 0.5, 24, 30], ['feta', 260, 14, 1, 21, 30], ['cheddar', 400, 25, 1, 33, 20],
+    ['fromage rape|emmental|comte|gruyere|fromage', 390, 28, 0, 30, 30], ['beurre de cacahuete|beurre d arachide', 600, 25, 15, 50, 15], ['beurre', 740, 0.7, 0.6, 82, 10],
+    ['huile|huile d olive', 900, 0, 0, 100, 10], ['creme fraiche', 300, 2.5, 3, 30, 30], ['mayonnaise|mayo', 700, 1, 1, 77, 15], ['ketchup|sauce', 110, 1, 25, 0.2, 15],
+    ['avocat', 160, 2, 2, 15, 150], ['banane', 90, 1.1, 20, 0.3, 120], ['pomme', 52, 0.3, 12, 0.2, 180], ['poire', 55, 0.4, 13, 0.1, 170],
+    ['orange', 47, 0.9, 10, 0.1, 150], ['clementine|mandarine', 46, 0.8, 10, 0.2, 70], ['kiwi', 60, 1, 11, 0.5, 75], ['fraise|framboise|myrtille|fruit rouge', 35, 0.7, 6, 0.4, 150],
+    ['raisin sec', 300, 3, 70, 0.5, 30], ['raisin', 70, 0.6, 16, 0.2, 150], ['datte', 280, 2.5, 65, 0.4, 8], ['compote', 70, 0.3, 16, 0.1, 100], ['fruit', 55, 0.6, 12, 0.2, 150],
+    ['amande', 600, 21, 9, 52, 20], ['noix de cajou|cajou', 580, 18, 27, 44, 20], ['noisette|noix', 650, 15, 7, 63, 20],
+    ['chocolat noir', 550, 8, 33, 42, 10], ['chocolat', 540, 7, 57, 31, 10], ['miel', 320, 0.4, 80, 0, 15], ['confiture', 250, 0.5, 60, 0.1, 15], ['sucre', 400, 0, 100, 0, 5],
+    ['whey|proteine en poudre|shaker', 380, 78, 6, 6, 30], ['barre proteinee|barre de proteine', 350, 30, 35, 10, 60], ['barre de cereale|barre', 400, 6, 65, 12, 30],
+    ['courgette', 17, 1.2, 3, 0.3, 200], ['brocoli|chou fleur', 32, 3, 4, 0.4, 150], ['haricot vert', 30, 2, 4, 0.2, 150], ['carotte', 36, 0.8, 7, 0.2, 100],
+    ['tomate', 18, 0.9, 3, 0.2, 120], ['epinard', 25, 3, 1, 0.4, 150], ['champignon', 25, 3, 1, 0.3, 100], ['poivron', 30, 1, 5, 0.3, 150], ['concombre', 13, 0.6, 2, 0.1, 150],
+    ['salade|laitue|mache|roquette', 15, 1.3, 1.5, 0.2, 80], ['soupe|veloute', 40, 1.5, 6, 1, 300], ['legume|ratatouille|poelee', 35, 1.5, 5, 1, 200],
+    ['pizza', 260, 11, 30, 10, 120], ['burger|hamburger|cheeseburger', 250, 13, 25, 11, 220], ['kebab', 230, 12, 20, 11, 350], ['sushi|maki|california', 150, 6, 28, 1.5, 30],
+    ['quiche|tarte salee', 270, 9, 18, 18, 150], ['gratin dauphinois|gratin', 140, 2.5, 12, 9, 200], ['tiramisu', 280, 5, 30, 15, 100], ['raclette|tartiflette', 230, 10, 14, 15, 350], ['hachis parmentier', 130, 7, 11, 6.5, 300], ['chili con carne|chili', 120, 8, 10, 5, 300], ['risotto', 160, 4, 25, 5, 250], ['curry', 140, 9, 8, 8, 250], ['lasagne', 140, 7.5, 12, 7, 300], ['croque monsieur', 280, 15, 22, 15, 150], ['sandwich', 250, 11, 30, 9, 200],
+    ['croissant', 420, 8, 45, 22, 60], ['pain au chocolat|chocolatine|viennoiserie', 430, 7.5, 46, 23, 70], ['gateau|cake|brownie|patisserie', 400, 5, 50, 20, 80],
+    ['glace', 200, 3.5, 25, 10, 60], ['chip', 540, 6, 50, 34, 30], ['biscuit|cookie|gateau sec', 480, 6, 65, 21, 10],
+    ['biere', 43, 0.4, 3.5, 0, 250], ['vin', 85, 0.1, 2.5, 0, 125], ['coca zero|soda zero|coca light', 0.3, 0, 0, 0, 330], ['coca|soda|limonade', 42, 0, 10.6, 0, 330],
+    ['jus d orange|jus de fruit|jus', 45, 0.7, 10, 0.2, 200], ['cafe|the|tisane|espresso', 2, 0.1, 0.3, 0, 100]
+  ].map(function (f) { return { names: f[0].split('|').map(normW), name: f[0].split('|')[0], k: f[1], p: f[2], g: f[3], l: f[4], u: f[5] }; });
+  var NUMW = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12, demi: 0.5, demie: 0.5 };
+  var UNITW = { cuillere: 15, cas: 15, cs: 15, soupe: 15, cac: 5, cafe: 5 };
+  function normW(t) {
+    return String(t).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, ' ').replace(/[^a-z0-9.,/ ]/g, ' ')
+      .split(/\s+/).filter(Boolean).map(function (w) { return w.length > 3 && /[sx]$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).join(' ');
+  }
+  function parseFood(raw) {
+    var t = normW(raw).replace(/(^|\s)c\.?\s*a\s*s(oupe)?\.?(?=\s|$)/, ' cas ').replace(/(^|\s)c\.?\s*a\s*c(afe)?\.?(?=\s|$)/, ' cac ').replace(/cuillere a soupe/, 'cas').replace(/cuillere a cafe/, 'cac'), m, qty = null, grams = null, unit = null, kcalOnly = null;
+    if ((m = t.match(/(\d+(?:[.,]\d+)?)\s*kcal/))) { kcalOnly = +m[1].replace(',', '.'); t = t.replace(m[0], ' '); }
+    if ((m = t.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gramme|ml|cl|l)\b/))) { var v = +m[1].replace(',', '.'); grams = v * ({ kg: 1000, cl: 10, l: 1000 }[m[2]] || 1); t = t.replace(m[0], ' '); }
+    else if ((m = t.match(/(^|\s)(\d+(?:[.,]\d+)?|\d+\/\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|demi|demie)(?=\s|$)/))) {
+      var q = m[2]; qty = /\//.test(q) ? +q.split('/')[0] / +q.split('/')[1] : NUMW[q] != null ? NUMW[q] : +q.replace(',', '.'); t = t.replace(m[0], ' ');
+    }
+    if ((m = t.match(/(^|\s)(tranche|pot|part|bol|verre|tasse|poignee|carre|cuillere|cas|cs|cac|boule|dose|piece|portion|boite|canette|demi|assiette|barre|scoop)(?=\s|$)/))) { unit = m[2]; t = t.replace(m[0], ' '); if (unit === 'cuillere' && /\b(cafe|cac)\b/.test(t)) unit = 'cac'; }
+    t = t.replace(/(^|\s)(de|d|du|des|la|le|les|l|au|aux|a|avec|et|un|une|en|soupe)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+    var best = null, bl = 0;
+    FOODS.forEach(function (f) { f.names.forEach(function (n) { if ((' ' + t + ' ').indexOf(' ' + n + ' ') >= 0 && n.length > bl) { best = f; bl = n.length; } }); });
+    var label = raw.trim().replace(/\s+/g, ' ');
+    if (kcalOnly != null) return { txt: label, name: prettyFood(label.replace(/\d+(?:[.,]\d+)?\s*kcal/i, '').trim() || 'aliment'), kcal: Math.round(kcalOnly * (qty || 1)), p: null, c: null, f: null, g: null };
+    if (!best) return { txt: label, unknown: true };
+    var gr = grams != null ? grams : (qty == null ? 1 : qty) * (unit && UNITW[unit] && !/whey|proteine/.test(best.name) ? UNITW[unit] : best.u);
+    var r = gr / 100;
+    return { txt: label, name: prettyFood(best.name), g: Math.round(gr), kcal: Math.round(best.k * r), p: Math.round(best.p * r * 10) / 10, c: Math.round(best.g * r * 10) / 10, f: Math.round(best.l * r * 10) / 10 };
+  }
+  var PRETTY = { oeuf: 'Œuf', 'oeuf coque pain': 'Œuf coque + pain', 'blanc d oeuf': 'Blanc d\'œuf', cafe: 'Café', pate: 'Pâtes', 'pate crue': 'Pâtes (crues)', puree: 'Purée', epinard: 'Épinards', cereale: 'Céréales', 'creme fraiche': 'Crème fraîche', 'flocon d avoine': 'Flocons d\'avoine', 'steak hache': 'Steak haché', 'pain de mie': 'Pain de mie', 'jus d orange': 'Jus d\'orange', 'beurre de cacahuete': 'Beurre de cacahuète', biere: 'Bière', 'proteine en poudre': 'Protéine en poudre', 'barre proteinee': 'Barre protéinée', 'fromage rape': 'Fromage râpé', gateau: 'Gâteau', 'pomme de terre': 'Pomme de terre', 'patate douce': 'Patate douce', clementine: 'Clémentine', 'haricot vert': 'Haricots verts', 'haricot rouge': 'Haricots rouges', lentille: 'Lentilles', 'pois chiche': 'Pois chiches', crevette: 'Crevettes', amande: 'Amandes', champignon: 'Champignons', chip: 'Chips', 'fraise': 'Fraises', datte: 'Dattes', frite: 'Frites', courgette: 'Courgettes', carotte: 'Carottes', 'gratin dauphinois': 'Gratin dauphinois', 'egg muffin': 'Egg Muffin' };
+  function prettyFood(n) { return PRETTY[n] || n.charAt(0).toUpperCase() + n.slice(1); }
+  function parseMeal(text) { return String(text).split(/\n|,|;|\s\+\s|\set\s(?=\d|un|une|deux|trois)/i).map(function (x) { return x.trim(); }).filter(Boolean).map(parseFood); }
+  function foodTot(d) { var o = { kcal: 0, p: 0, c: 0, f: 0, n: 0 }; (d.foods || []).forEach(function (x) { o.kcal += x.kcal || 0; o.p += x.p || 0; o.c += x.c || 0; o.f += x.f || 0; o.n++; }); return o; }
+  function slotNow() { var h = new Date().getHours() + new Date().getMinutes() / 60; return h < 9.5 ? 0 : h < 12 ? 1 : h < 15 ? 2 : h < 18.5 ? 3 : 4; }
+  var foodUnknown = [];
+  function foodCard(d) {
+    var T = foodTot(d), pt = settings.prot, sl = cur === todayStr() ? slotNow() : 4;
+    var pill = T.n ? '<span class="pill ' + (T.kcal > GOALS.kcal ? 'bad' : 'good') + '">' + fmtN(Math.round(T.kcal)) + ' kcal</span>' : '<span class="pill idle">À remplir</span>';
+    var h = '<section class="card"><div class="m-head"><div><h2>Journal des repas</h2><span class="goal">Écris ce que tu as mangé, les calories et macros se calculent</span></div>' + pill + '</div>';
+    if (T.n) {
+      var bar = function (lab, v, goal, col) { var pc = goal ? Math.min(100, v / goal * 100) : 0; return '<div class="fl-mac"><div><span>' + lab + '</span><b>' + fmtN(Math.round(v)) + (goal ? '<small> / ' + fmtN(goal) + ' g</small>' : '<small> g</small>') + '</b></div><i><u style="width:' + pc.toFixed(0) + '%;background:' + col + '"></u></i></div>'; };
+      h += '<div class="fl-macs">' + bar('Protéines', T.p, pt, '#4FD1C0') + bar('Glucides', T.c, 0, '#E0A04A') + bar('Lipides', T.f, 0, '#A897FF') + '</div>';
+    }
+    h += MEALS.map(function (m, i) {
+      var it = (d.foods || []).filter(function (x) { return x.slot === i; }); if (!it.length) return '';
+      var k = it.reduce(function (a, x) { return a + (x.kcal || 0); }, 0);
+      return '<div class="fl-slot"><div class="fl-sh"><span>' + m[0] + '</span><b>' + fmtN(Math.round(k)) + ' kcal</b></div>' + it.map(function (x) {
+        return '<div class="fl-it"><div><span>' + esc(x.name) + (x.g ? ' <small>' + fmtN(x.g) + ' g</small>' : '') + '</span><em>' + (x.p != null ? 'P ' + fmtD(x.p) + ' · G ' + fmtD(x.c) + ' · L ' + fmtD(x.f) : 'calories seules') + '</em></div><b>' + fmtN(x.kcal) + '</b><button class="icon-btn tiny" data-action="food-del" data-id="' + x.id + '" aria-label="Retirer ' + esc(x.name) + '">×</button></div>';
+      }).join('') + '</div>';
+    }).join('');
+    h += '<div class="fl-add"><div class="seg fl-seg" role="group" aria-label="Repas">' + MEALS.map(function (m, i) { return '<button data-action="food-slot" data-i="' + i + '" aria-pressed="' + (i === (foodSlot == null ? sl : foodSlot)) + '">' + ['P.-déj', 'Coll.', 'Déj.', 'Coll.', 'Dîner'][i] + '</button>'; }).join('') + '</div>' +
+      '<textarea id="food-txt" rows="2" placeholder="Ex. 3 œufs, 2 tranches de pain, 1 banane, 150 g de skyr"></textarea><button class="pe-save" data-action="food-add" style="width:100%">Ajouter</button>' +
+      (foodUnknown.length ? '<p class="note" style="color:var(--bad)">Pas reconnu : ' + foodUnknown.map(esc).join(', ') + '. Réécris avec un mot plus simple (« poulet », « pâtes ») ou ajoute les calories : « gratin 450 kcal ».</p>' : '') + '</div>';
+    if (T.n && Math.round(T.kcal) !== d.kcal) h += '<button class="dz-open fl-use" data-action="food-use">Reporter ' + fmtN(Math.round(T.kcal)) + ' kcal dans « Calories mangées »</button>';
+    else if (T.n) h += '<p class="note">✓ Calories mangées à jour avec ton journal.</p>';
+    h += '<p class="note">Valeurs moyennes pour 100 g. Sans poids indiqué, une portion habituelle est comptée : 1 œuf ≈ 60 g, 1 tranche de pain ≈ 30 g, riz et pâtes cuits ≈ 150 à 180 g.</p></section>';
+    return h;
+  }
+  var foodSlot = null;
   function nutriCard(d) {
     var c = d.coffee || 0, st = c === 0 && d.coffee == null ? 'idle' : c <= GOALS.coffee ? 'good' : 'bad';
     return '<section class="card"><div class="m-head"><div><h2>Nutrition</h2><span class="goal">Plan en 5 prises · ' + plural(GOALS.coffee, 'café') + ' maximum</span></div><span class="pill ' + ((d.cheats || []).length ? 'bad' : d.meals.length === 5 ? 'good' : 'idle') + '">' + d.meals.length + '/5 repas' + ((d.cheats || []).length ? ' · ' + plural(d.cheats.length, 'écart') : '') + '</span><span class="sum">' + [(d.extras || []).length ? plural(d.extras.length, 'écart') + ' (' + d.extras.join(', ') + ')' : '', d.coffee != null ? plural(d.coffee, 'café') : ''].filter(Boolean).join(' · ') + '</span></div>' +
@@ -1893,7 +2030,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
     html += metric('blue', 'Sortie Blue', 'Une sortie par jour',
       '<div class="seg" role="group" aria-label="Sortie Blue"><button data-action="blue" data-val="1" id="blue-yes">Faite</button><button data-action="blue" data-val="0" id="blue-no">Pas faite</button></div>' +
       '<label class="field mini"><span class="sr">Durée de la sortie en minutes</span><input id="in-blueMin" data-field="blueMin" type="number" inputmode="numeric" min="0" step="5" placeholder="0" value="' + val(d.blueMin) + '"><span class="unit">min</span></label>');
-    html += (shown('reco') ? fold('reco', recoCard(d)) : '') + (shown('nutri') ? fold('nutri', nutriCard(d)) : '') + (shown('body') ? fold('body', bodyCard(d)) : '');
+    html += (shown('reco') ? fold('reco', recoCard(d)) : '') + (shown('nutri') ? fold('nutri', nutriCard(d)) : '') + (shown('flog') ? fold('flog', safeH('Journal', function () { return foodCard(d); })) : '') + (shown('body') ? fold('body', bodyCard(d)) : '');
     if (shown('sport')) html += fold('sport', sportSection(d));
     html += fold('note', noteCard(d));
     return html;
@@ -3551,6 +3688,16 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
     else if (a === 'rest') {
       if (b.dataset.v === 'stop') stopRest(); else { timer.end += +b.dataset.v * 1000; timer.total = Math.max(15, timer.total + +b.dataset.v); timer.done = false; tick(); }
     }
+    else if (a === 'food-slot') { foodSlot = +b.dataset.i; document.querySelectorAll('.fl-seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); return; }
+    else if (a === 'food-add') {
+      var ft = $('#food-txt') ? $('#food-txt').value.trim() : ''; if (!ft) { if ($('#food-txt')) $('#food-txt').focus(); return; }
+      d = get(cur); d.foods = d.foods || []; var fsl = foodSlot == null ? (cur === todayStr() ? slotNow() : 4) : foodSlot;
+      var res = parseMeal(ft); foodUnknown = res.filter(function (x) { return x.unknown; }).map(function (x) { return x.txt; });
+      res.filter(function (x) { return !x.unknown; }).forEach(function (x) { x.id = uid('f'); x.slot = fsl; d.foods.push(x); });
+      touch(cur); render(); if (foodUnknown.length && $('#food-txt')) $('#food-txt').value = foodUnknown.join(', ');
+    }
+    else if (a === 'food-del') { d = get(cur); d.foods = (d.foods || []).filter(function (x) { return x.id !== b.dataset.id; }); touch(cur); render(); }
+    else if (a === 'food-use') { d = get(cur); d.kcal = Math.round(foodTot(d).kcal); touch(cur); render(); }
     else if (a === 'extra-add' || a === 'extra-del') {
       d = get(cur); d.extras = d.extras || [];
       if (a === 'extra-add') { var xv = b.dataset.v || ($('#extra-new') ? $('#extra-new').value.trim() : ''); if (!xv) return; d.extras.push(xv); }
@@ -3883,6 +4030,7 @@ html[data-style="saiyan"][data-tone="nuit"] .pw-mini { background: linear-gradie
       gRow('water', 'Hydratation min', 'L', settings.water, 0.25) +
       gRow('sleep', 'Sommeil min', 'h', Math.round(settings.sleep / 60 * 100) / 100, 0.25, '7,5 = 7 h 30') +
       gRow('coffee', 'Cafés max', 'cafés', settings.coffee, 1) +
+      gRow('prot', 'Protéines par jour', 'g', settings.prot, 5, 'Environ 2 g par kg de poids') +
       gRow('fatKg', 'Jauge de sèche : gras à perdre', 'kg', settings.fatKg, 0.5, '1 kg ≈ 7 700 kcal') +
       '<div class="m-row" style="justify-content:space-between"><div><span class="sub">Début de la transformation</span><span class="goal">Départ de la jauge et de l\'onglet Progrès</span></div><label class="field mini"><span class="sr">Date de départ de la jauge</span><input data-goal="fatStart" type="date" value="' + settings.fatStart + '"></label></div>' +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +

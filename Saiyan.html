@@ -753,10 +753,9 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   html .tabs { justify-content: flex-end; margin-top: 0 !important; }
   .nav { max-width: 720px; width: 100%; margin: 0 auto; }
   .nav-label h1, html[data-style="saiyan"] #nav-title { font-size: 40px !important; }
-  #content { display: block !important; column-count: 2; column-gap: 18px; }
-  #content > * { break-inside: avoid; -webkit-column-break-inside: avoid; margin-bottom: 18px; display: block; }
-  #content > #pw-mini, #content > .card.score, #content > .card.quote, #content > .dz-open, #content > .seg, #content > .note:first-child, #content > .warn { column-span: all; -webkit-column-span: all; }
-  #content > .pw-card, #content > .card.fatg { column-span: all; -webkit-column-span: all; }
+  .mc-row { display: grid; grid-template-columns: repeat(var(--mc, 2), minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .mc-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .wrap, #content { min-width: 0; width: 100%; }
   #health-slot, #settings, #backup { max-width: 860px; width: 100%; margin-left: auto; margin-right: auto; }
   html[data-style="saiyan"] .rest, .rest { left: 220px; bottom: 0; }
   .dz { max-width: 1180px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; padding-left: 32px; padding-right: 32px; }
@@ -764,7 +763,6 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   .dz-tiles { grid-template-columns: repeat(6, 1fr); }
   .dz > .dz-card:nth-of-type(2) { grid-column: 1 / -1; }
 }
-@media (min-width: 1500px) { #content { column-count: 3; } }
 </style>
 </head>
 <body>
@@ -1217,7 +1215,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-21a', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-21c', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -3443,13 +3441,33 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       if (w) d.musclePct = Math.round(d.muscle / w * 1000) / 10;
     });
   }
+  /* Grand écran : les cartes sont réparties en colonnes équilibrées (la plus courte reçoit la suivante). Les blocs larges (score, phrase, niveau…) restent sur toute la largeur. */
+  function isWide() { return window.innerWidth >= 1000; }
+  function layoutCols() {
+    if (!isWide() || content.hidden) return;
+    var n = window.innerWidth >= 1500 ? 3 : 2, kids = Array.prototype.slice.call(content.children), run = [];
+    function full(el) { return el.id === 'pw-mini' || /(^|\s)(score|quote|warn|dz-open|fatg|pw|pw-card)(\s|$)/.test(el.className || '') || el.tagName === 'P' || (el.classList && el.classList.contains('seg')); }
+    function flush(before) {
+      if (!run.length) return;
+      var row = document.createElement('div'); row.className = 'mc-row'; row.style.setProperty('--mc', n);
+      var cols = [], hs = []; for (var i = 0; i < n; i++) { var c = document.createElement('div'); c.className = 'mc-col'; cols.push(c); hs.push(0); row.appendChild(c); }
+      run.forEach(function (el) { var h = el.offsetHeight || 100, k = hs.indexOf(Math.min.apply(null, hs)); cols[k].appendChild(el); hs[k] += h + 18; });
+      content.insertBefore(row, before || null); run = [];
+    }
+    kids.forEach(function (el) { if (full(el)) flush(el); else run.push(el); });
+    flush(null);
+  }
+  var wideNow = null;
+  window.addEventListener('resize', function () { var w = isWide() ? (window.innerWidth >= 1500 ? 3 : 2) : 0; if (wideNow !== null && w !== wideNow) render(); wideNow = w; });
   function render() {
+    wideNow = isWide() ? (window.innerWidth >= 1500 ? 3 : 2) : 0;
     migrateMuscle(); fixSleep();
     if (!isTyping() || !document.activeElement.closest('#settings')) renderSettings();
     needsRender = false;
     updateHeader();
     content.innerHTML = safeH(view === 'day' ? 'Jour' : view === 'week' ? 'Semaine' : view === 'race' ? 'Objectifs' : 'Progrès', function () { return view === 'day' ? dayView() : view === 'week' ? weekView() : view === 'race' ? raceView() : view === 'settings' ? '' : progView(); });
     content.hidden = view === 'settings';
+    try { layoutCols(); } catch (e) {}
     $('#settings').hidden = view !== 'settings'; $('#backup').hidden = view !== 'settings';
     var hs = $('#health-slot'); if (hs) { hs.innerHTML = view === 'settings' && settings.health ? healthCard() : ''; hs.hidden = !hs.innerHTML; }
     try { if (view === 'day') refreshDay(); else powerCheck(); } catch (e) { try { logEvt('Erreur après affichage : ' + e.message); } catch (x) {} }
@@ -4032,7 +4050,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       gRow('coffee', 'Cafés max', 'cafés', settings.coffee, 1) +
       gRow('prot', 'Protéines par jour', 'g', settings.prot, 5, 'Environ 2 g par kg de poids') +
       gRow('fatKg', 'Jauge de sèche : gras à perdre', 'kg', settings.fatKg, 0.5, '1 kg ≈ 7 700 kcal') +
-      '<div class="m-row" style="justify-content:space-between"><div><span class="sub">Début de la transformation</span><span class="goal">Départ de la jauge et de l\'onglet Progrès</span></div><label class="field mini"><span class="sr">Date de départ de la jauge</span><input data-goal="fatStart" type="date" value="' + settings.fatStart + '"></label></div>' +
+      '<div class="m-row" style="justify-content:space-between"><div><span class="sub">Début de la transformation</span><span class="goal">Départ de la jauge et de l\'onglet Progrès</span></div><label class="field mini"><span class="sr">Date de départ de la jauge</span><input data-goal="fatStart" type="date" style="min-width:150px" value="' + settings.fatStart + '"></label></div>' +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +
       '<div class="m-head"><div><h3>Entraînement</h3><span class="goal">FC max pour les zones · durée du repos entre séries</span></div></div>' +
       '<div class="m-row"><span class="sub" style="flex:1">FC max</span><label class="field mini"><span class="sr">FC max</span><input data-field="fcmax" type="number" inputmode="numeric" min="140" max="230" step="1" value="' + settings.fcmax + '"><span class="unit">bpm</span></label></div>' +

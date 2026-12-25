@@ -15,7 +15,7 @@
 <title>Planning & routines</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #EEF1F3; --surface: #FFFFFF; --surface-2: #E4E9ED; --ink: #12202B; --muted: #5B6B78; --line: #D3DAE0;
@@ -763,6 +763,89 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   .dz-tiles { grid-template-columns: repeat(6, 1fr); }
   .dz > .dz-card:nth-of-type(2) { grid-column: 1 / -1; }
 }
+
+/* ===== Bandeau du jour, anneau, calendrier, année en pixels (styles Terre et Nuit) ===== */
+html { --hero: linear-gradient(150deg, #31477A, #1E2445); --hero-ink: #F6EEDF; --hero-sel: #EAD9BC; --hero-sel-ink: #1A1B2E; --px0: rgba(255,255,255,.07); --px: #7DD3A2; }
+body.hero-day header .nav { display: none; }
+html body.hero-day header { min-height: 0; padding-bottom: 0; margin-bottom: 0; }
+body.hero-day .tabs:has(#today-btn[hidden]) { min-height: 0; height: 0; margin: 0; }
+@media (max-width: 999px) { body.hero-day header:has(#today-btn[hidden]) { margin-top: -14px; } }
+.hero-row { display: grid; gap: 14px; }
+html[data-style] .hero-row .card.hero { background: var(--hero) !important; color: var(--hero-ink); border: 0; border-radius: 24px; padding: 20px 16px 16px; gap: 14px; }
+.hero-top { display: flex; align-items: center; gap: 16px; }
+.hero-num { font: 300 84px/.9 'DM Sans', system-ui, sans-serif; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.hero-txt { min-width: 0; } .hero-date { font-size: 13px; opacity: .85; }
+.hero-txt h2 { font: 500 25px/1.15 'DM Sans', system-ui, sans-serif; margin: 2px 0 4px; color: inherit; letter-spacing: -.02em; }
+.hero-txt p { margin: 0; font-size: 14px; opacity: .92; }
+.hero-q { margin: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.2); font: italic 400 16px/1.4 Georgia, serif; }
+.hero-strip { display: grid; grid-template-columns: 22px repeat(7, minmax(0, 1fr)) 22px; gap: 4px; align-items: stretch; }
+.hero-strip button { border: 0; background: none; color: inherit; padding: 0; }
+.hs-n { font-size: 24px; opacity: .8; }
+.hero-strip .hs-d { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 13px; background: rgba(255,255,255,.1); min-height: 60px; }
+.hs-d span { font-size: 11px; opacity: .85; } .hs-d b { font: 600 17px/1.2 'DM Sans', sans-serif; }
+.hs-d.now { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+.hero-strip .hs-d[aria-current] { background: var(--hero-sel); color: var(--hero-sel-ink); box-shadow: none; }
+.hs-d i { width: 14px; height: 4px; border-radius: 2px; background: currentColor; opacity: .18; }
+.hs-d i.l1 { opacity: .35; } .hs-d i.l2 { opacity: .5; } .hs-d i.l3 { opacity: .75; } .hs-d i.l4 { opacity: 1; background: #5FC48A; }
+.td2-big { position: relative; width: 138px; margin: 0 auto; }
+.td2-big svg { width: 100%; display: block; transform: rotate(-90deg); } .td2-big circle { fill: none; stroke-width: 9; }
+.td2-big .bg { stroke: var(--surface-2); } .td2-big .fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .35s ease; }
+html[data-style] .td2 .score-num { position: absolute; inset: 0; display: grid; place-items: center; font: 400 38px/1 'DM Sans', sans-serif; letter-spacing: -.04em; color: var(--ink); }
+.td2 .rings { display: flex; } .td2 .ring svg { width: 34px; height: 34px; } .td2 .ring b { font: 600 13px/1.1 'DM Sans', sans-serif; color: var(--ink); white-space: nowrap; }
+.cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; } .cal-g em, .px-g em { font: 600 11px/1.6 'DM Sans', sans-serif; color: var(--muted); text-align: center; }
+.cal-d { border: 0; border-radius: 9px; min-height: 38px; font: 500 14px 'DM Sans', sans-serif; padding: 0; background: var(--px0); color: var(--muted); }
+.cal-d.now, .px.now { box-shadow: 0 0 0 2px var(--ink); } .cal-d[aria-current] { font-weight: 700; color: var(--ink); }
+.cal-d.l0, .px.l0, .px-leg .l0 { background: color-mix(in srgb, var(--bad) 32%, var(--surface)); }
+.cal-d.l1, .px.l1, .px-leg .l1 { background: color-mix(in srgb, var(--px) 22%, var(--surface)); }
+.cal-d.l2, .px.l2, .px-leg .l2 { background: color-mix(in srgb, var(--px) 42%, var(--surface)); }
+.cal-d.l3, .px.l3, .px-leg .l3 { background: color-mix(in srgb, var(--px) 68%, var(--surface)); }
+.cal-d.l4, .px.l4, .px-leg .l4 { background: var(--px); }
+.cal-d.l0, .cal-d.l1, .cal-d.l2 { color: var(--ink); } .cal-d.l3, .cal-d.l4 { color: var(--px-ink, #12281C); }
+.px-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.px-leg { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); } .px-leg i { width: 13px; height: 13px; border-radius: 4px; }
+.px-btn, .px-nav button { border: 0; border-radius: 11px; min-height: 38px; padding: 0 14px; background: var(--surface-2); color: var(--ink); font: 600 13.5px 'DM Sans', sans-serif; }
+.px-nav { display: flex; gap: 6px; } .px-nav button { font-size: 20px; padding: 0 13px; } .px-nav button:disabled { opacity: .3; }
+.px-g { display: grid; grid-template-columns: 12px repeat(31, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.px { border: 0; padding: 0; aspect-ratio: 1; min-width: 0; border-radius: 25%; background: var(--px0); }
+.px-st { display: flex; gap: 10px; } .px-st div { flex: 1; min-width: 0; } .px-st b { display: block; font: 300 32px/1.1 'DM Sans', sans-serif; letter-spacing: -.04em; } .px-st span { font-size: 12px; color: var(--muted); }
+@media (min-width: 1000px) {
+  .hero-row { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: 18px; align-items: stretch; }
+  html[data-style] .hero-row .card.hero { padding: 28px 28px 24px; justify-content: space-between; }
+  .hero-num { font-size: 150px; } .hero-top { gap: 28px; } .hero-txt h2 { font-size: 38px; } .hero-txt p, .hero-date { font-size: 16px; } .hero-q { font-size: 20px; }
+  .hero-strip { gap: 8px; } .hero-strip .hs-d { min-height: 76px; justify-content: center; } .hs-d b { font-size: 20px; } .hs-d span { font-size: 13px; }
+  .px-g { gap: 5px; grid-template-columns: 18px repeat(31, minmax(0, 1fr)); } .px { aspect-ratio: auto; height: 20px; border-radius: 5px; }
+}
+/* ===== Terre : clair et chaud ===== */
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] { --bg: #F9F1EA; --surface: #FFFFFF; --surface-2: #F6E6DA; --ink: #2B1D17; --muted: #806C60; --line: #F0DFD3; --accent: #A8472A; --accent-text: #A8472A; --accent-bg: #F8E3D8; --accent-ink: #fff;
+  --k-kcal: #C95F2E; --k-water: #2F7FB8; --k-sleep: #6C5BB0; --k-screen: #8A6A4A; --k-blue: #2F8A5B; --k-reco: #C4456B; --k-nutri: #B9791F; --k-body: #2C8C83; --k-sport: #A8472A;
+  --good: #2A7A4C; --good-bg: #E3F2E8; --hero: #A8472A; --hero-ink: #FFF7F1; --hero-sel: #fff; --hero-sel-ink: #2B1D17; --px0: #F8EBE1; --px: #2F9D62; --px-ink: #0D2417; --font-display: 'DM Sans', system-ui, sans-serif; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] body { background: linear-gradient(180deg, #F3E5DB 0, #F9F1EA 420px); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] header::before { display: none; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] #nav-title { color: var(--ink); font: 400 32px/1.1 'DM Sans', sans-serif; letter-spacing: -.03em; text-transform: none; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .eyebrow { color: var(--accent); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] header .icon-btn { background: #fff; border-color: var(--line); color: var(--ink); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .today-btn { background: #fff; color: var(--accent); border-color: var(--line); font: 600 14px 'DM Sans', sans-serif; letter-spacing: 0; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.fold:not(.shut), html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] #settings.card, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] #backup.card { background: #fff; border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(90,45,25,.05), 0 12px 28px -20px rgba(90,45,25,.35); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.fold.shut.done { background: var(--good-bg); border: 0; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.warn { background: #F8E3D8; border: 0; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.next-race { background: #2B1D17; border: 0; } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .next-race .big, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .next-race .countdown b { color: #F2A77F; } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .countdown b { color: var(--accent); font-family: 'DM Sans', sans-serif; letter-spacing: -.02em; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .next-race h2, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .next-race h3, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .next-race .name { color: #FFF7F1; } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.next-race .sub, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.next-race .goal { color: #DCC5B7; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .pw-mini, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.pw { background: linear-gradient(135deg, #2B1D17, #57301F) !important; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .sub, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card > .m-head ~ .m-head h3 { font: 600 13px/1.3 'DM Sans', sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .ring .bg { stroke: var(--surface-2); } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .ring span { color: var(--muted); } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .ring.good span { color: var(--good); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .meal, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .tile, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card.fold .quick button, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .s-block, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .exo { background: #FBF3EC; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .mic, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .pill:not(.good):not(.bad) { background: var(--surface-2); } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .pill:not(.good):not(.bad) { color: #7A4B36; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .card .wgrid .c:not(.good):not(.bad):not(.sp) { background: var(--px0); }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .planned button, html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .planned { background: #FBF3EC; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs { background: #2B1D17; } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs button { color: #C9B3A6; font: 600 11.5px 'DM Sans', sans-serif; letter-spacing: 0; text-transform: none; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs button[aria-selected="true"] { color: #fff; box-shadow: inset 0 3px 0 #E07A50; }
+html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .dz-open { background: #2B1D17; color: #FFF7F1; font: 600 15.5px 'DM Sans', sans-serif; letter-spacing: 0; }
+@media (min-width: 1000px) {
+  html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs { background: #fff; } html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs::before { font: 600 26px/1 'DM Sans', sans-serif; letter-spacing: -.02em; content: 'Saiyan'; }
+  html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs button { color: var(--muted); font: 600 15.5px 'DM Sans', sans-serif !important; letter-spacing: 0; text-transform: none; }
+  html[data-style="saiyan"][data-tone="marine"][data-pal="terre"] .seg-tabs button[aria-selected="true"] { background: var(--accent) !important; color: #fff !important; }
+}
 </style>
 </head>
 <body>
@@ -1036,7 +1119,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   function cleanGoals(o) { var g = {}; BODY.forEach(function (b) { var v = num(o[b.k]); if (v != null && v > 0) g[b.k] = v; }); return g; }
   var LS_SET = 'ced-routines-settings';
   var SECTIONS = [['reco', 'Récupération (FC repos, VFC)', 'Jour'], ['nutri', 'Repas & cafés', 'Jour'], ['flog', 'Journal des repas (macros)', 'Jour'], ['body', 'Composition corporelle', 'Jour'], ['sport', 'Sport du jour', 'Jour'],
-    ['quote', 'Phrase du jour', 'Jour'], ['fatg', 'Jauge de sèche', 'Progrès'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
+    ['quote', 'Phrase du jour', 'Jour'], ['cal', 'Calendrier du mois et année en pixels', 'Jour'], ['fatg', 'Jauge de sèche', 'Progrès'], ['plan', 'Plan de la semaine', 'Semaine'], ['grid', 'Grille / jour par jour', 'Semaine'], ['greens', 'Progression des cases vertes', 'Semaine'], ['mealsw', 'Repas de la semaine (80/20)', 'Semaine'], ['tiles', 'Chiffres de la semaine', 'Semaine'], ['load', 'Charge d\'entraînement', 'Semaine'], ['energy', 'Énergie de la semaine', 'Semaine'], ['sportw', 'Sport de la semaine', 'Semaine'], ['bilan', 'Bilan à copier', 'Semaine']];
   var settings = cleanSettings({});
   try { var s0 = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s0 && typeof s0 === 'object') settings = cleanSettings(s0); } catch (e) {}
   function inRange(v, lo, hi, def) { v = num(v); return v != null && v >= lo && v <= hi ? v : def; }
@@ -1055,7 +1138,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       fatStart: /^\d{4}-\d{2}-\d{2}$/.test(o.fatStart || '') ? o.fatStart : '2026-11-30',
       health: o.health === true,
       hide: (function () { var h = {}; if (o.hide && typeof o.hide === 'object') SECTIONS.forEach(function (x) { if (o.hide[x[0]] === true) h[x[0]] = true; }); return h; })(),
-      style: ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit'].indexOf(o.style) >= 0 ? o.style : 'classic',
+      style: ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit', 'terre'].indexOf(o.style) >= 0 ? o.style : 'classic',
       objectives: Array.isArray(o.objectives) ? o.objectives.filter(function (x) { return x && x.name && /^\d{4}-\d{2}-\d{2}$/.test(x.start); }).map(function (x) { return { id: String(x.id || uid('ob')), name: String(x.name).slice(0, 60), start: x.start, end: /^\d{4}-\d{2}-\d{2}$/.test(x.end || '') ? x.end : '', main: x.main === true, notes: String(x.notes || '').slice(0, 200) }; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }) : [],
       shoes: Array.isArray(o.shoes) ? o.shoes.filter(function (x) { return x && x.name; }).map(function (x) { return { id: String(x.id || uid('sh')), name: String(x.name).slice(0, 40), start: num(x.start) || 0, limit: num(x.limit) || 700, retired: !!x.retired }; }) : []
     };
@@ -1070,10 +1153,11 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
     return out;
   }
   function shown(k) { return !(settings.hide && settings.hide[k]); }
-  function applyStyle() { document.documentElement.setAttribute('data-style', settings.style === 'classic' ? 'classic' : 'saiyan'); var tone = settings.style === 'cremevif' ? 'marine' : settings.style; if (['ardoise', 'vif', 'marine', 'nuit'].indexOf(tone) >= 0) document.documentElement.setAttribute('data-tone', tone); else document.documentElement.removeAttribute('data-tone'); if (settings.style === 'cremevif') document.documentElement.setAttribute('data-pal', 'vif'); else document.documentElement.removeAttribute('data-pal'); var m = document.querySelectorAll('meta[name="theme-color"]'); for (var i = 0; i < m.length; i++) { if (settings.style !== 'classic') { m[i].dataset.c = m[i].dataset.c || m[i].content; m[i].content = settings.style === 'ardoise' ? '#33404D' : settings.style === 'marine' || settings.style === 'cremevif' ? '#1A1B2E' : settings.style === 'nuit' ? '#151935' : '#0E151B'; } else if (m[i].dataset.c) m[i].content = m[i].dataset.c; } }
+  function applyStyle() { document.documentElement.setAttribute('data-style', settings.style === 'classic' ? 'classic' : 'saiyan'); var tone = settings.style === 'cremevif' || settings.style === 'terre' ? 'marine' : settings.style; if (['ardoise', 'vif', 'marine', 'nuit'].indexOf(tone) >= 0) document.documentElement.setAttribute('data-tone', tone); else document.documentElement.removeAttribute('data-tone'); if (settings.style === 'cremevif') document.documentElement.setAttribute('data-pal', 'vif'); else if (settings.style === 'terre') document.documentElement.setAttribute('data-pal', 'terre'); else document.documentElement.removeAttribute('data-pal'); var m = document.querySelectorAll('meta[name="theme-color"]'); for (var i = 0; i < m.length; i++) { if (settings.style !== 'classic') { m[i].dataset.c = m[i].dataset.c || m[i].content; m[i].content = settings.style === 'terre' ? '#F3E5DB' : settings.style === 'ardoise' ? '#33404D' : settings.style === 'marine' || settings.style === 'cremevif' ? '#1A1B2E' : settings.style === 'nuit' ? '#151935' : '#0E151B'; } else if (m[i].dataset.c) m[i].content = m[i].dataset.c; } }
   function applyGoals() { applyStyle(); ['kcal', 'water', 'sleep', 'screen', 'coffee'].forEach(function (k) { GOALS[k] = settings[k]; }); }
   /* 16/12 : passage unique au style Nuit (celui du tableau de bord). Ensuite, le choix dans Réglages est respecté. */
-  try { if (!localStorage.getItem('ced-routines-nuit1')) { localStorage.setItem('ced-routines-nuit1', '1'); if (settings.style !== 'nuit') { settings.style = 'nuit'; saveGoals(); } } } catch (e) {}
+  /* 25/12 : passage unique au style Terre. Ensuite, le choix dans Réglages est respecté. */
+  try { if (!localStorage.getItem('ced-routines-terre1')) { localStorage.setItem('ced-routines-terre1', '1'); settings.style = 'terre'; saveGoals(); } } catch (e) {}
   applyGoals();
   function saveGoals() {
     applyGoals();
@@ -1215,7 +1299,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   }
 
   /* ---------- Filet de sécurité : journal des enregistrements + copies automatiques (IndexedDB, 7 jours) ---------- */
-  var APP_VER = '2026-12-21c', LS_LOG = 'ced-routines-log';
+  var APP_VER = '2026-12-25a', LS_LOG = 'ced-routines-log';
   function countState() { var nd = 0, np = 0, nm = 0, td = todayStr(); Object.keys(days).forEach(function (k) { var d = days[k]; if (hasData(d)) nd++; if (k >= td) np += d.plan.length; if (d.musclePct != null || d.muscle != null) nm++; }); return { d: nd, p: np, m: nm }; }
   function logEvt(src) {
     try {
@@ -2000,6 +2084,69 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       '<div class="sub">Ajouter une séance</div><div class="chips">' + chips + '</div>' +
       '<div class="week-line" id="sport-week"></div></section>';
   }
+  /* ===== Styles « Terre » et « Nuit » : grand bandeau du jour, anneau unique, calendrier du mois, année en pixels ===== */
+  function heroOn() { return settings.style === 'terre' || settings.style === 'nuit'; }
+  /* Part des cases vertes d'un jour (0 à 1), null si rien n'est saisi. */
+  function dayRatio(ds) {
+    var d = days[ds]; if (ds > todayStr() || !d) return null;
+    var log = hasLog(d), sg = sportGreen(ds); if (!log && !sg) return null;
+    return ((log ? dayScore(d) : 0) + sg) / dayMax(ds);
+  }
+  function ratioCls(r) { return r == null ? '' : r >= 0.99 ? 'l4' : r >= 0.75 ? 'l3' : r >= 0.5 ? 'l2' : r > 0 ? 'l1' : 'l0'; }
+  function pxTitle(ds) { var r = dayRatio(ds); return cap(fmtLong.format(parse(ds))) + (r == null ? '' : ' : ' + Math.round(r * dayMax(ds)) + ' sur ' + dayMax(ds)); }
+  function heroCard(d) {
+    var td = todayStr(), dt = parse(cur), ws = weekStart(cur), h = new Date().getHours();
+    var hi = cur === td ? (h >= 18 || h < 4 ? 'Bonsoir Ced' : 'Bonjour Ced') : cur === addDays(td, -1) ? 'Hier' : cur === addDays(td, 1) ? 'Demain' : cap(fmtWd.format(dt).replace('.', '')) + ' ' + dt.getDate() + ' ' + fmtMonthL.format(dt);
+    var strip = '';
+    for (var i = 0; i < 7; i++) {
+      var ds = addDays(ws, i), x = parse(ds);
+      strip += '<button class="hs-d' + (ds === td ? ' now' : '') + '" data-action="goto" data-date="' + ds + '"' + (ds === cur ? ' aria-current="date"' : '') + ' aria-label="' + pxTitle(ds) + '"><span>' + cap(fmtWd.format(x).replace('.', '')) + '</span><b>' + x.getDate() + '</b><i class="' + ratioCls(dayRatio(ds)) + '"></i></button>';
+    }
+    return '<section class="card hero"><div class="hero-top"><div class="hero-num">' + dt.getDate() + '</div><div class="hero-txt"><div class="hero-date">' + cap(fmtLong.format(dt)) + '</div><h2>' + hi + '</h2><p id="hero-left"></p></div></div>' +
+      (shown('quote') ? '<p class="hero-q">' + esc(quoteFor(cur)) + '</p>' : '') +
+      '<div class="hero-strip"><button class="hs-n" data-action="goto" data-date="' + addDays(cur, -7) + '" aria-label="Semaine précédente">‹</button>' + strip + '<button class="hs-n" data-action="goto" data-date="' + addDays(cur, 7) + '" aria-label="Semaine suivante">›</button></div></section>';
+  }
+  function todayCard(sk) {
+    return '<section class="card td2"><div class="m-head"><h3>' + (cur === todayStr() ? 'Ta journée' : 'Cette journée') + '</h3><span class="goal">cases vertes</span></div>' +
+      '<div class="td2-big"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="td2-fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="score-num" id="score-num">0/' + sk.length + '</div></div>' +
+      '<div class="rings">' + sk.map(function (k) { var lab = k === 'sport' ? 'Sport' : KLAB[k];
+        return '<button class="ring" id="ring-' + k + '" data-action="ring" data-k="' + k + '" aria-label="' + lab + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><b id="rv-' + k + '"></b><span>' + lab + '</span></button>'; }).join('') + '</div></section>';
+  }
+  /* Met à jour le bandeau, l'anneau et les valeurs après chaque saisie. */
+  function refreshHero(d, score, n) {
+    if (!$('#hero-left')) return;
+    var left = n - score, td = todayStr();
+    $('#hero-left').textContent = cur > td ? 'Pas encore commencé.' : left === 0 ? 'Journée parfaite, tout est vert.' : cur === td ? 'Encore ' + plural(left, 'case') + ' à passer au vert.' : score + ' sur ' + n + ' au vert.';
+    $('#td2-fg').setAttribute('stroke-dashoffset', (326.7 * (1 - score / n)).toFixed(1)); $('#td2-fg').style.opacity = score ? 1 : 0;
+    var nEc = (d.cheats || []).length + (d.extras || []).length, sc = sportCell(cur, d, td);
+    var v = { kcal: d.kcal != null ? fmtN(d.kcal) : '–', water: d.water != null ? fmtD(d.water) + ' L' : '–', sleep: d.sleepMin != null ? fmtDurC(d.sleepMin) : '–', meals: nEc ? plural(nEc, 'écart') : (d.meals || []).length + '/' + MEALS.length, sport: ({ Rp: 'Repos', Rc: 'Récup', Ma: 'Malade' })[sc.txt] || (sc.txt ? (sc.cls === 'good' ? 'Fait' : sc.cls === 'bad' ? 'Manqué' : 'Prévu') : '–') };
+    Object.keys(v).forEach(function (k) { var e = $('#rv-' + k); if (e) e.textContent = v[k]; });
+    document.querySelectorAll('.hs-d[data-date="' + cur + '"] i, .cal-d[data-date="' + cur + '"]').forEach(function (e) { e.className = (e.tagName === 'I' ? '' : 'cal-d ' + (cur === td ? 'now ' : '')) + ratioCls(dayRatio(cur)); });
+  }
+  var PXLEG = '<div class="px-leg"><span>0</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>5/5</span></div>';
+  function calCard() {
+    var c = parse(cur), y = c.getFullYear(), m = c.getMonth(), first = ymd(new Date(y, m, 1)), n = new Date(y, m + 1, 0).getDate(), pad = (parse(first).getDay() + 6) % 7, td = todayStr(), full = 0, cells = '';
+    for (var i = 0; i < pad; i++) cells += '<span></span>';
+    for (var j = 0; j < n; j++) { var ds = addDays(first, j), r = dayRatio(ds); if (r != null && r >= 0.99) full++; cells += '<button class="cal-d ' + (ds === td ? 'now ' : '') + ratioCls(r) + '" data-action="goto" data-date="' + ds + '" aria-label="' + pxTitle(ds) + '"' + (ds === cur ? ' aria-current="date"' : '') + '>' + (j + 1) + '</button>'; }
+    return '<section class="card cal"><div class="m-head"><h3>' + cap(fmtMonthL.format(c)) + ' ' + y + '</h3><span class="goal">' + (full > 1 ? full + ' jours parfaits' : full + ' jour parfait') + '</span></div><div class="cal-g">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<em>' + x + '</em>'; }).join('') + cells + '</div><div class="px-foot">' + PXLEG + '<button class="px-btn" data-action="tab" data-view="prog">Voir l\'année</button></div></section>';
+  }
+  var pxYear = null;
+  function yearCard() {
+    var td = todayStr(), y = pxYear || +td.slice(0, 4), rows = '', nLog = 0, full = 0, run = 0, best = 0;
+    for (var m = 0; m < 12; m++) {
+      var n = new Date(y, m + 1, 0).getDate(), r = '';
+      for (var d = 1; d <= 31; d++) {
+        if (d > n) { r += '<span></span>'; continue; }
+        var ds = ymd(new Date(y, m, d)), q = dayRatio(ds);
+        if (q != null) { nLog++; if (q >= 0.99) full++; }
+        if (ds <= td) { if (q != null && q >= 0.75) { run++; best = Math.max(best, run); } else if (ds < td) run = 0; }
+        r += '<button class="px ' + (ds === td ? 'now ' : '') + ratioCls(q) + '" data-action="goto" data-date="' + ds + '" aria-label="' + pxTitle(ds) + '"></button>';
+      }
+      rows += '<em>' + 'JFMAMJJASOND'[m] + '</em>' + r;
+    }
+    return '<section class="card yearpx"><div class="m-head"><div><h3>' + y + ' en pixels</h3><span class="goal">Une case par jour, plus foncée quand tes cases vertes sont tenues</span></div><div class="px-nav"><button data-action="px-year" data-v="' + (y - 1) + '" aria-label="Année précédente">‹</button><button data-action="px-year" data-v="' + (y + 1) + '" aria-label="Année suivante"' + (y > +td.slice(0, 4) ? ' disabled' : '') + '>›</button></div></div>' +
+      '<div class="px-g">' + rows + '</div>' + PXLEG + '<div class="px-st"><div><b>' + nLog + '</b><span>jours suivis</span></div><div><b>' + full + '</b><span>jours parfaits</span></div>' + (y === +td.slice(0, 4) ? '<div><b>' + run + '</b><span>série en cours</span></div>' : '') + '<div><b>' + best + '</b><span>meilleure série</span></div></div><p class="note">Une série compte les jours à 4 cases vertes ou plus sur 5.</p></section>';
+  }
   function dayView() {
     var d = get(cur);
     var html = '';
@@ -2008,10 +2155,12 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
     races.filter(function (r) { return r.date === cur; }).forEach(function (r) {
       html += '<section class="card next-race"><div class="m-head"><div><div class="sub">Jour de course</div><h2 style="font:600 19px/1.2 var(--font-display);margin-top:4px">' + esc(r.name) + '</h2><span class="goal">' + distLabel(r) + (r.goal ? ' · objectif ' + fmtChrono(r.goal) : '') + (r.result ? ' · réalisé ' + fmtChrono(r.result) : '') + '</span></div><button class="today-btn" data-action="goto-race">' + (r.result || cur < todayStr() ? 'Voir' : 'Saisir le chrono') + '</button></div></section>';
     });
+    var hero = heroOn();
+    if (hero) html += '<div class="hero-row">' + heroCard(d) + todayCard(keysFor(cur).concat(['sport'])) + '</div>';
     html += '<div id="pw-mini">' + powerMini() + '</div>';
-    if (shown('quote')) html += quoteCard(cur);
+    if (!hero && shown('quote')) html += quoteCard(cur);
     var sk = keysFor(cur).concat(['sport']);
-    html += '<section class="card score"><div><div class="score-num" id="score-num">0/' + sk.length + '</div><div class="score-lbl">cases vertes aujourd\'hui</div></div><div class="dots" id="dots">' + sk.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    if (!hero) html += '<section class="card score"><div><div class="score-num" id="score-num">0/' + sk.length + '</div><div class="score-lbl">cases vertes aujourd\'hui</div></div><div class="dots" id="dots">' + sk.map(function () { return '<i></i>'; }).join('') + '</div>' +
       '<div class="rings">' + sk.map(function (k) { return [k, k === 'sport' ? 'Sport' : KLAB[k]]; }).map(function (r) {
         return '<button class="ring" id="ring-' + r[0] + '" data-action="ring" data-k="' + r[0] + '" aria-label="' + r[1] + '"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" cx="26" cy="26" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg><span>' + r[1] + '</span></button>';
       }).join('') + '</div></section>';
@@ -2028,6 +2177,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
     html += metric('blue', 'Sortie Blue', 'Une sortie par jour',
       '<div class="seg" role="group" aria-label="Sortie Blue"><button data-action="blue" data-val="1" id="blue-yes">Faite</button><button data-action="blue" data-val="0" id="blue-no">Pas faite</button></div>' +
       '<label class="field mini"><span class="sr">Durée de la sortie en minutes</span><input id="in-blueMin" data-field="blueMin" type="number" inputmode="numeric" min="0" step="5" placeholder="0" value="' + val(d.blueMin) + '"><span class="unit">min</span></label>');
+    if (hero && shown('cal')) html += safeH('Calendrier', calCard);
     html += (shown('reco') ? fold('reco', recoCard(d)) : '') + (shown('nutri') ? fold('nutri', nutriCard(d)) : '') + (shown('flog') ? fold('flog', safeH('Journal', function () { return foodCard(d); })) : '') + (shown('body') ? fold('body', bodyCard(d)) : '');
     if (shown('sport')) html += fold('sport', sportSection(d));
     html += fold('note', noteCard(d));
@@ -2810,7 +2960,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   }
   function progView() {
     var pwc = powerCard();
-    return '<button class="dz-open" data-action="dash">📊 Tableau de bord de la transformation</button>' + pwc + (shown('fatg') ? safeH('Jauge', function () { return fatCard(); }) : '') + progView0();
+    return '<button class="dz-open" data-action="dash">📊 Tableau de bord de la transformation</button>' + pwc + (shown('fatg') ? safeH('Jauge', function () { return fatCard(); }) : '') + (heroOn() && shown('cal') ? safeH('Année en pixels', yearCard) : '') + progView0();
   }
   function progView0() {
     if (progTab === 'body') return bodyView();
@@ -3394,6 +3544,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
 
   /* ---------- rendu ---------- */
   function updateHeader() {
+    document.body.classList.toggle('hero-day', view === 'day' && heroOn());
     var today = todayStr();
     $('#tab-day').setAttribute('aria-selected', view === 'day');
     $('#tab-week').setAttribute('aria-selected', view === 'week');
@@ -3446,7 +3597,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
   function layoutCols() {
     if (!isWide() || content.hidden) return;
     var n = window.innerWidth >= 1500 ? 3 : 2, kids = Array.prototype.slice.call(content.children), run = [];
-    function full(el) { return el.id === 'pw-mini' || /(^|\s)(score|quote|warn|dz-open|fatg|pw|pw-card)(\s|$)/.test(el.className || '') || el.tagName === 'P' || (el.classList && el.classList.contains('seg')); }
+    function full(el) { return el.id === 'pw-mini' || /(^|\s)(score|quote|warn|dz-open|fatg|pw|pw-card|hero-row|yearpx)(\s|$)/.test(el.className || '') || el.tagName === 'P' || (el.classList && el.classList.contains('seg')); }
     function flush(before) {
       if (!run.length) return;
       var row = document.createElement('div'); row.className = 'mc-row'; row.style.setProperty('--mc', n);
@@ -3493,7 +3644,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       var mc = $('#m-' + k);
       if (mc) { mc.classList.add('fold'); mc.classList.toggle('done', e.s === 'good'); if (!mc.contains(document.activeElement)) { var ov = foldState['obj-' + k]; mc.classList.toggle('shut', ov ? ov === 'shut' : e.s === 'good'); } }
     });
-    $('#score-num').textContent = score + '/' + sk.length;
+    $('#score-num').textContent = score + '/' + sk.length; try { refreshHero(d, score, sk.length); } catch (e) {}
     var pwm = $('#pw-mini'); if (pwm) pwm.innerHTML = powerMini(); powerCheck();
     if ($('#phone-yes')) { $('#phone-yes').setAttribute('aria-pressed', d.phoneDown === true); $('#phone-no').setAttribute('aria-pressed', d.phoneDown === false); }
     $('#blue-yes').setAttribute('aria-pressed', d.blue);
@@ -3723,7 +3874,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       touch(cur); render(); refreshDay();
     }
     else if (a === 'toggle-sec') { settings.hide = settings.hide || {}; if (settings.hide[b.dataset.k]) delete settings.hide[b.dataset.k]; else settings.hide[b.dataset.k] = true; saveGoals(); renderSettings(); render(); }
-    else if (a === 'set-style') { settings.style = ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'classic'; saveGoals(); renderSettings(); render(); }
+    else if (a === 'set-style') { settings.style = ['saiyan', 'ardoise', 'vif', 'marine', 'cremevif', 'nuit', 'terre'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'classic'; saveGoals(); renderSettings(); render(); }
     else if (a === 'rest-dur') { settings.rest = +b.dataset.v; saveGoals(); renderSettings(); }
     else if (a === 'meal') {
       d = get(cur); d.cheats = d.cheats || []; var mi = +b.dataset.i, k = d.meals.indexOf(mi), kc = d.cheats.indexOf(mi);
@@ -3852,6 +4003,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
       touch(planEdit.date); planEdit = null; render();
     }
     else if (a === 'dash') { dashOpen(); return; }
+    else if (a === 'px-year') { pxYear = +b.dataset.v; render(); }
     else if (a === 'prog-all') { progAll = b.dataset.v === '1'; render(); }
     else if (a === 'plan-move') { planMove = planMove && planMove.pid === b.dataset.pid ? null : { date: b.dataset.date, pid: b.dataset.pid }; planEdit = null; render(); }
     else if (a === 'plan-move-cancel') { planMove = null; render(); }
@@ -4041,7 +4193,7 @@ html[data-style="saiyan"] #fd-flog { --ic: var(--k-nutri); }
     el.classList.add('sec'); el.dataset.fk = 'settings'; el.classList.toggle('shut', !!foldState.settingsShut);
     el.innerHTML = '<div class="m-head fh"><div><h2>Réglages</h2><span class="goal">Style, objectifs, sections, chaussures…</span></div></div>' +
       '<div class="m-head"><div><h3>Style</h3><span class="goal">Change seulement l\'apparence, tes données ne bougent pas</span></div></div>' +
-      '<div class="seg style-seg" role="group" aria-label="Style"><button data-action="set-style" data-v="classic" aria-pressed="' + (settings.style === 'classic') + '">Classique</button><button data-action="set-style" data-v="saiyan" aria-pressed="' + (settings.style === 'saiyan') + '">Sombre</button><button data-action="set-style" data-v="ardoise" aria-pressed="' + (settings.style === 'ardoise') + '">Ardoise</button><button data-action="set-style" data-v="vif" aria-pressed="' + (settings.style === 'vif') + '">Couleurs</button><button data-action="set-style" data-v="marine" aria-pressed="' + (settings.style === 'marine') + '">Crème</button><button data-action="set-style" data-v="cremevif" aria-pressed="' + (settings.style === 'cremevif') + '">Crème couleurs</button><button data-action="set-style" data-v="nuit" aria-pressed="' + (settings.style === 'nuit') + '">Nuit</button></div>' +
+      '<div class="seg style-seg" role="group" aria-label="Style"><button data-action="set-style" data-v="classic" aria-pressed="' + (settings.style === 'classic') + '">Classique</button><button data-action="set-style" data-v="saiyan" aria-pressed="' + (settings.style === 'saiyan') + '">Sombre</button><button data-action="set-style" data-v="ardoise" aria-pressed="' + (settings.style === 'ardoise') + '">Ardoise</button><button data-action="set-style" data-v="vif" aria-pressed="' + (settings.style === 'vif') + '">Couleurs</button><button data-action="set-style" data-v="marine" aria-pressed="' + (settings.style === 'marine') + '">Crème</button><button data-action="set-style" data-v="cremevif" aria-pressed="' + (settings.style === 'cremevif') + '">Crème couleurs</button><button data-action="set-style" data-v="nuit" aria-pressed="' + (settings.style === 'nuit') + '">Nuit</button><button data-action="set-style" data-v="terre" aria-pressed="' + (settings.style === 'terre') + '">Terre</button></div>' +
       '<div style="border-top:1px solid var(--line);margin:4px 0 0"></div>' +
       '<div class="m-head"><div><h3>Objectifs du jour</h3><span class="goal">Ils servent au score sur 5 et aux pastilles</span></div></div>' +
       gRow('kcal', 'Calories max', 'kcal', settings.kcal, 10) +
